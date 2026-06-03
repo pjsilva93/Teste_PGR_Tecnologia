@@ -51,7 +51,7 @@ class JwtServiceTest {
         assertThat(jwt.getClaimAsString("email")).isEqualTo(usuario.getEmail());
         assertThat(jwt.getClaimAsString("nome")).isEqualTo(usuario.getNome());
         assertThat(jwt.<List<String>>getClaim("papeis")).containsExactly("USER");
-        assertThat(jwt.getIssuer().toString()).isEqualTo("teste-pgr");
+        assertThat(jwt.getClaimAsString("iss")).isEqualTo("teste-pgr");
     }
 
     @Test
