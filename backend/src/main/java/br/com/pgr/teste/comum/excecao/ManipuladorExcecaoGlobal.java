@@ -2,6 +2,8 @@ package br.com.pgr.teste.comum.excecao;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -10,9 +12,12 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class ManipuladorExcecaoGlobal {
+
+    private static final Logger log = LoggerFactory.getLogger(ManipuladorExcecaoGlobal.class);
 
     @ExceptionHandler(NegocioException.class)
     ResponseEntity<ApiErro> handleNegocio(NegocioException ex, HttpServletRequest req) {
@@ -54,8 +59,19 @@ public class ManipuladorExcecaoGlobal {
                 .body(ApiErro.de(HttpStatus.CONFLICT, "Conflito de dados", req.getRequestURI()));
     }
 
+    @ExceptionHandler(NoResourceFoundException.class)
+    ResponseEntity<ApiErro> handleNaoEncontrado(HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(
+                        ApiErro.de(
+                                HttpStatus.NOT_FOUND,
+                                "Recurso não encontrado",
+                                req.getRequestURI()));
+    }
+
     @ExceptionHandler(Exception.class)
-    ResponseEntity<ApiErro> handleGenerico(HttpServletRequest req) {
+    ResponseEntity<ApiErro> handleGenerico(Exception ex, HttpServletRequest req) {
+        log.error("Erro não tratado em {}: {}", req.getRequestURI(), ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(
                         ApiErro.de(
