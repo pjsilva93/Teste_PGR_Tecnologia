@@ -15,8 +15,7 @@ public record ApiErro(
     public record ErroDeCampo(String campo, String mensagem) {}
 
     public static ApiErro de(HttpStatus s, String msg, String caminho) {
-        return new ApiErro(
-                Instant.now(), s.value(), s.getReasonPhrase(), msg, caminho, List.of());
+        return new ApiErro(Instant.now(), s.value(), s.getReasonPhrase(), msg, caminho, List.of());
     }
 
     public static ApiErro deComCampos(

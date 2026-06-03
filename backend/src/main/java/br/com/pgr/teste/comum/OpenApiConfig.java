@@ -14,7 +14,11 @@ public class OpenApiConfig {
     @Bean
     OpenAPI openAPI() {
         return new OpenAPI()
-                .info(new Info().title("Teste PGR API").version("v1").description("API de gerenciamento de usuários e endereços"))
+                .info(
+                        new Info()
+                                .title("Teste PGR API")
+                                .version("v1")
+                                .description("API de gerenciamento de usuários e endereços"))
                 .components(
                         new Components()
                                 .addSecuritySchemes(

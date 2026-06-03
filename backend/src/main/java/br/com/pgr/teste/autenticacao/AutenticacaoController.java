@@ -36,7 +36,9 @@ public class AutenticacaoController {
     }
 
     @PostMapping("/login")
-    @Operation(summary = "Realiza login", description = "Retorna access token e seta cookie de refresh")
+    @Operation(
+            summary = "Realiza login",
+            description = "Retorna access token e seta cookie de refresh")
     public ResponseEntity<AutenticacaoResposta> login(
             @Valid @RequestBody LoginRequest req, HttpServletRequest http) {
         var r = autenticacaoService.login(req, http.getHeader("User-Agent"), ipCliente(http));

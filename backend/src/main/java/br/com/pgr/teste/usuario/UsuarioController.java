@@ -42,8 +42,7 @@ public class UsuarioController {
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Lista usuários (ADMIN)")
-    public PaginaResposta<UsuarioResposta> listar(
-            @PageableDefault(size = 20) Pageable pageable) {
+    public PaginaResposta<UsuarioResposta> listar(@PageableDefault(size = 20) Pageable pageable) {
         return PaginaResposta.de(
                 usuarioService.listar(
                         OrdenacaoValidador.sanitizar(pageable, ORDENACAO_PERMITIDA, "criadoEm")));
@@ -67,8 +66,7 @@ public class UsuarioController {
     @PutMapping("/eu")
     @Operation(summary = "Atualiza perfil próprio")
     public UsuarioResposta atualizarPerfilProprio(
-            @Valid @RequestBody AtualizarUsuarioRequest req,
-            @AuthenticationPrincipal Jwt jwt) {
+            @Valid @RequestBody AtualizarUsuarioRequest req, @AuthenticationPrincipal Jwt jwt) {
         return usuarioService.atualizarProprio(UUID.fromString(jwt.getSubject()), req);
     }
 

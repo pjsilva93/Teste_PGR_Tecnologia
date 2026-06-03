@@ -16,7 +16,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
-@ConditionalOnProperty(name = "app.limite-taxa.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(
+        name = "app.limite-taxa.enabled",
+        havingValue = "true",
+        matchIfMissing = true)
 public class LimiteTaxaFilter extends OncePerRequestFilter {
 
     private final List<LimiteTaxaConfig.Limite> limites;
@@ -52,8 +55,7 @@ public class LimiteTaxaFilter extends OncePerRequestFilter {
             if (!balde.tryConsume(1)) {
                 res.setStatus(429);
                 res.setHeader(
-                        "Retry-After",
-                        String.valueOf(aplicavel.get().intervalo().toSeconds()));
+                        "Retry-After", String.valueOf(aplicavel.get().intervalo().toSeconds()));
                 res.setContentType("application/json;charset=UTF-8");
                 res.getWriter()
                         .write(

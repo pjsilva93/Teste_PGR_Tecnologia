@@ -38,8 +38,7 @@ public class SegurancaConfig {
             throws Exception {
         return http.csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
-                .sessionManagement(
-                        s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(
                         auth ->
                                 auth.requestMatchers(
@@ -70,7 +69,8 @@ public class SegurancaConfig {
                                         .referrerPolicy(
                                                 rp ->
                                                         rp.policy(
-                                                                ReferrerPolicyHeaderWriter.ReferrerPolicy
+                                                                ReferrerPolicyHeaderWriter
+                                                                        .ReferrerPolicy
                                                                         .STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
                 .build();
     }

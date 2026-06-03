@@ -54,13 +54,7 @@ public class AutenticacaoService {
         Usuario usuario = opt.get();
         if (!passwordEncoder.matches(req.senha(), usuario.getSenhaHash())) {
             auditoriaService.registrar(
-                    AcaoAuditoria.LOGIN_FALHA,
-                    usuario.getId(),
-                    null,
-                    null,
-                    false,
-                    ip,
-                    userAgent);
+                    AcaoAuditoria.LOGIN_FALHA, usuario.getId(), null, null, false, ip, userAgent);
             throw new NegocioException("Credenciais inválidas", HttpStatus.UNAUTHORIZED);
         }
         return emitirTokens(usuario, userAgent, ip, AcaoAuditoria.LOGIN_SUCESSO);

@@ -7,7 +7,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@ConditionalOnProperty(name = "app.limite-taxa.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(
+        name = "app.limite-taxa.enabled",
+        havingValue = "true",
+        matchIfMissing = true)
 public class LimiteTaxaConfig {
 
     public record Limite(String padrao, int capacidade, Duration intervalo) {}

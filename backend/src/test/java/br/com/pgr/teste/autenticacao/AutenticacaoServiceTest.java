@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -45,8 +44,13 @@ class AutenticacaoServiceTest {
 
     @BeforeEach
     void setup() {
-        service = new AutenticacaoService(
-                usuarioRepository, passwordEncoder, jwtService, tokenAtualizacaoService, auditoriaService);
+        service =
+                new AutenticacaoService(
+                        usuarioRepository,
+                        passwordEncoder,
+                        jwtService,
+                        tokenAtualizacaoService,
+                        auditoriaService);
         when(jwtService.emitirAccessToken(any())).thenReturn("access-token");
         when(jwtService.getAccessTtl()).thenReturn(Duration.ofMinutes(15));
     }
@@ -54,14 +58,17 @@ class AutenticacaoServiceTest {
     @Test
     void login_sucesso_retornaTokens() {
         Usuario u = criarUsuario();
-        when(usuarioRepository.findByEmailIgnoreCase("admin@pgr.com.br")).thenReturn(Optional.of(u));
+        when(usuarioRepository.findByEmailIgnoreCase("admin@pgr.com.br"))
+                .thenReturn(Optional.of(u));
         when(passwordEncoder.matches("Admin@123", u.getSenhaHash())).thenReturn(true);
         TokenAtualizacao ta = new TokenAtualizacao();
         ta.setUsuario(u);
         when(tokenAtualizacaoService.emitir(any(), any(), any()))
                 .thenReturn(new TokenAtualizacaoService.TokenEmitido("refresh-bruto", ta));
 
-        var resultado = service.login(new LoginRequest("admin@pgr.com.br", "Admin@123"), "agent", "127.0.0.1");
+        var resultado =
+                service.login(
+                        new LoginRequest("admin@pgr.com.br", "Admin@123"), "agent", "127.0.0.1");
 
         assertThat(resultado.accessToken()).isEqualTo("access-token");
         assertThat(resultado.refreshBruto()).isEqualTo("refresh-bruto");
@@ -143,14 +150,7 @@ class AutenticacaoServiceTest {
 
         assertThat(resultado.accessToken()).isNotBlank();
         verify(auditoriaService)
-                .registrar(
-                        eq(AcaoAuditoria.CADASTRO),
-                        any(),
-                        any(),
-                        any(),
-                        eq(true),
-                        any(),
-                        any());
+                .registrar(eq(AcaoAuditoria.CADASTRO), any(), any(), any(), eq(true), any(), any());
     }
 
     private Usuario criarUsuario() {

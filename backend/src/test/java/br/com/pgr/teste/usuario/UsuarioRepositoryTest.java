@@ -22,13 +22,10 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers(disabledWithoutDocker = true)
 class UsuarioRepositoryTest {
 
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> POSTGRES =
-            new PostgreSQLContainer<>("postgres:17-alpine");
+    @Container @ServiceConnection
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17-alpine");
 
-    @Autowired
-    UsuarioRepository repository;
+    @Autowired UsuarioRepository repository;
 
     @BeforeEach
     void limpar() {
@@ -60,9 +57,11 @@ class UsuarioRepositoryTest {
     void salvarEmailDuplicado_lancaExcecao() {
         repository.save(criarUsuario("A", "dup@pgr.com.br"));
 
-        assertThatThrownBy(() -> {
-            repository.saveAndFlush(criarUsuario("B", "dup@pgr.com.br"));
-        }).isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(
+                        () -> {
+                            repository.saveAndFlush(criarUsuario("B", "dup@pgr.com.br"));
+                        })
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
@@ -72,8 +71,7 @@ class UsuarioRepositoryTest {
         repository.save(criarUsuario("Bruno", "bruno@pgr.com.br"));
 
         Page<Usuario> pagina =
-                repository.findAll(
-                        PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "nome")));
+                repository.findAll(PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "nome")));
 
         assertThat(pagina.getContent())
                 .extracting(Usuario::getNome)

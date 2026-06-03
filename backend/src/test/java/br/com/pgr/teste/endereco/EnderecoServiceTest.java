@@ -19,6 +19,7 @@ import br.com.pgr.teste.usuario.UsuarioRepository;
 import br.com.pgr.teste.viacep.ViaCepClient;
 import br.com.pgr.teste.viacep.ViaCepResposta;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,8 +31,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
-
-import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
 class EnderecoServiceTest {
@@ -46,8 +45,13 @@ class EnderecoServiceTest {
 
     @BeforeEach
     void setup() {
-        service = new EnderecoService(
-                enderecoRepository, usuarioRepository, viaCepClient, enderecoMapper, auditoriaService);
+        service =
+                new EnderecoService(
+                        enderecoRepository,
+                        usuarioRepository,
+                        viaCepClient,
+                        enderecoMapper,
+                        auditoriaService);
     }
 
     @Test
@@ -74,7 +78,8 @@ class EnderecoServiceTest {
         Endereco endereco = criarEndereco(criarUsuario(usuarioId));
         EnderecoResposta resposta = criarResposta(endereco);
 
-        when(enderecoRepository.findByIdAndUsuarioId(id, usuarioId)).thenReturn(Optional.of(endereco));
+        when(enderecoRepository.findByIdAndUsuarioId(id, usuarioId))
+                .thenReturn(Optional.of(endereco));
         when(enderecoMapper.paraResposta(endereco)).thenReturn(resposta);
 
         EnderecoResposta resultado = service.buscarPorId(id, usuarioId);
@@ -102,7 +107,8 @@ class EnderecoServiceTest {
         Usuario usuario = criarUsuario(usuarioId);
         Endereco salvo = criarEndereco(usuario);
         EnderecoResposta resposta = criarResposta(salvo);
-        ViaCepResposta viaCep = new ViaCepResposta("01001-000", "Praça da Sé", null, "Sé", "São Paulo", "SP", null);
+        ViaCepResposta viaCep =
+                new ViaCepResposta("01001-000", "Praça da Sé", null, "Sé", "São Paulo", "SP", null);
 
         when(usuarioRepository.findById(usuarioId)).thenReturn(Optional.of(usuario));
         when(viaCepClient.buscar("01001000")).thenReturn(viaCep);
@@ -114,8 +120,15 @@ class EnderecoServiceTest {
 
         assertThat(resultado.cep()).isEqualTo("01001000");
         verify(enderecoRepository).save(any(Endereco.class));
-        verify(auditoriaService).registrar(
-                eq(AcaoAuditoria.ENDERECO_CRIADO), eq(usuarioId), eq("ENDERECO"), any(), eq(true), any(), any());
+        verify(auditoriaService)
+                .registrar(
+                        eq(AcaoAuditoria.ENDERECO_CRIADO),
+                        eq(usuarioId),
+                        eq("ENDERECO"),
+                        any(),
+                        eq(true),
+                        any(),
+                        any());
     }
 
     @Test
@@ -139,13 +152,21 @@ class EnderecoServiceTest {
         UUID usuarioId = UUID.randomUUID();
         Endereco endereco = criarEndereco(criarUsuario(usuarioId));
 
-        when(enderecoRepository.findByIdAndUsuarioId(id, usuarioId)).thenReturn(Optional.of(endereco));
+        when(enderecoRepository.findByIdAndUsuarioId(id, usuarioId))
+                .thenReturn(Optional.of(endereco));
 
         service.deletar(id, usuarioId);
 
         verify(enderecoRepository).delete(endereco);
-        verify(auditoriaService).registrar(
-                eq(AcaoAuditoria.ENDERECO_DELETADO), eq(usuarioId), eq("ENDERECO"), eq(id), eq(true), any(), any());
+        verify(auditoriaService)
+                .registrar(
+                        eq(AcaoAuditoria.ENDERECO_DELETADO),
+                        eq(usuarioId),
+                        eq("ENDERECO"),
+                        eq(id),
+                        eq(true),
+                        any(),
+                        any());
     }
 
     @Test
@@ -155,7 +176,8 @@ class EnderecoServiceTest {
         Endereco endereco = criarEndereco(criarUsuario(usuarioId));
         EnderecoResposta resposta = criarResposta(endereco);
 
-        when(enderecoRepository.findByIdAndUsuarioId(id, usuarioId)).thenReturn(Optional.of(endereco));
+        when(enderecoRepository.findByIdAndUsuarioId(id, usuarioId))
+                .thenReturn(Optional.of(endereco));
         when(enderecoRepository.save(endereco)).thenReturn(endereco);
         when(enderecoMapper.paraResposta(endereco)).thenReturn(resposta);
 
@@ -163,8 +185,15 @@ class EnderecoServiceTest {
         service.atualizar(id, usuarioId, req);
 
         verify(enderecoMapper).atualizarEntidade(endereco, req);
-        verify(auditoriaService).registrar(
-                eq(AcaoAuditoria.ENDERECO_ATUALIZADO), eq(usuarioId), eq("ENDERECO"), eq(id), eq(true), any(), any());
+        verify(auditoriaService)
+                .registrar(
+                        eq(AcaoAuditoria.ENDERECO_ATUALIZADO),
+                        eq(usuarioId),
+                        eq("ENDERECO"),
+                        eq(id),
+                        eq(true),
+                        any(),
+                        any());
     }
 
     private Usuario criarUsuario(UUID id) {
@@ -194,7 +223,8 @@ class EnderecoServiceTest {
                 e.getUsuario().getId(),
                 e.getCep(),
                 e.getLogradouro(),
-                null, null,
+                null,
+                null,
                 "Sé",
                 "São Paulo",
                 "SP",

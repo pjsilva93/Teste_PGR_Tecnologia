@@ -12,8 +12,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers(disabledWithoutDocker = true)
 public abstract class TesteIntegracaoBase {
 
-    @Container
-    @ServiceConnection
+    @Container @ServiceConnection
     protected static final PostgreSQLContainer<?> POSTGRES =
             new PostgreSQLContainer<>("postgres:17-alpine").withReuse(true);
 }

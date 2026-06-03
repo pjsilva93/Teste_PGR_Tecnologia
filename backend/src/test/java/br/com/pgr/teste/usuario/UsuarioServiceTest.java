@@ -94,12 +94,12 @@ class UsuarioServiceTest {
         when(mapper.paraResposta(salvo)).thenReturn(resposta);
 
         UsuarioResposta resultado =
-                service.criar(new CriarUsuarioRequest("Novo", "novo@pgr.com.br", "Senha@123", null));
+                service.criar(
+                        new CriarUsuarioRequest("Novo", "novo@pgr.com.br", "Senha@123", null));
 
         assertThat(resultado.nome()).isEqualTo("Novo");
         verify(auditoriaService)
-                .registrar(
-                        AcaoAuditoria.USUARIO_CRIADO, id, "USUARIO", id, true, null, null);
+                .registrar(AcaoAuditoria.USUARIO_CRIADO, id, "USUARIO", id, true, null, null);
     }
 
     @Test
@@ -112,8 +112,7 @@ class UsuarioServiceTest {
         assertThatThrownBy(
                         () ->
                                 service.atualizarProprio(
-                                        id,
-                                        new AtualizarUsuarioRequest(null, "outro@pgr.com.br")))
+                                        id, new AtualizarUsuarioRequest(null, "outro@pgr.com.br")))
                 .isInstanceOf(NegocioException.class)
                 .satisfies(
                         e ->
@@ -145,6 +144,7 @@ class UsuarioServiceTest {
     }
 
     private UsuarioResposta criarResposta(UUID id, String nome) {
-        return new UsuarioResposta(id, nome, "teste@pgr.com.br", Papel.USER, true, Instant.now(), Instant.now());
+        return new UsuarioResposta(
+                id, nome, "teste@pgr.com.br", Papel.USER, true, Instant.now(), Instant.now());
     }
 }

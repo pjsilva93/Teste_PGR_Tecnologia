@@ -52,7 +52,13 @@ public class UsuarioService {
         else u.setPapel(Papel.USER);
         Usuario salvo = repository.save(u);
         auditoriaService.registrar(
-                AcaoAuditoria.USUARIO_CRIADO, salvo.getId(), "USUARIO", salvo.getId(), true, null, null);
+                AcaoAuditoria.USUARIO_CRIADO,
+                salvo.getId(),
+                "USUARIO",
+                salvo.getId(),
+                true,
+                null,
+                null);
         return mapper.paraResposta(salvo);
     }
 

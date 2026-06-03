@@ -4,20 +4,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import br.com.pgr.teste.usuario.Papel;
 import br.com.pgr.teste.usuario.Usuario;
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import java.nio.charset.StandardCharsets;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
 
 class JwtServiceTest {
 
@@ -31,11 +31,16 @@ class JwtServiceTest {
         var encoder = new NimbusJwtEncoder(new ImmutableSecret<>(chave));
         jwtDecoder = NimbusJwtDecoder.withSecretKey(chave).macAlgorithm(MacAlgorithm.HS256).build();
 
-        SegurancaPropriedades props = new SegurancaPropriedades(
-                null,
-                null,
-                new SegurancaPropriedades.Jwt(SECRET, Duration.ofMinutes(15), Duration.ofDays(7), "teste-pgr", "teste-pgr-web")
-        );
+        SegurancaPropriedades props =
+                new SegurancaPropriedades(
+                        null,
+                        null,
+                        new SegurancaPropriedades.Jwt(
+                                SECRET,
+                                Duration.ofMinutes(15),
+                                Duration.ofDays(7),
+                                "teste-pgr",
+                                "teste-pgr-web"));
         jwtService = new JwtService(encoder, props);
     }
 

@@ -1,10 +1,10 @@
 package br.com.pgr.teste.auditoria;
 
 import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
 import java.util.UUID;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
-import java.util.HexFormat;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -16,8 +16,7 @@ public class AuditoriaService {
     private final byte[] chaveHmac;
 
     public AuditoriaService(
-            LogAuditoriaRepository repo,
-            @Value("${app.auditoria.hash-secret}") String segredo) {
+            LogAuditoriaRepository repo, @Value("${app.auditoria.hash-secret}") String segredo) {
         if (segredo == null || segredo.getBytes(StandardCharsets.UTF_8).length < 32) {
             throw new IllegalStateException("AUDIT_HASH_SECRET deve ter ao menos 32 bytes");
         }

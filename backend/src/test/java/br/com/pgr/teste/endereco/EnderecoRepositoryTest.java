@@ -21,16 +21,12 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers(disabledWithoutDocker = true)
 class EnderecoRepositoryTest {
 
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> POSTGRES =
-            new PostgreSQLContainer<>("postgres:17-alpine");
+    @Container @ServiceConnection
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17-alpine");
 
-    @Autowired
-    EnderecoRepository enderecoRepository;
+    @Autowired EnderecoRepository enderecoRepository;
 
-    @Autowired
-    UsuarioRepository usuarioRepository;
+    @Autowired UsuarioRepository usuarioRepository;
 
     private Usuario usuario1;
     private Usuario usuario2;

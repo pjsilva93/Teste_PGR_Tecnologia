@@ -2,8 +2,8 @@ package br.com.pgr.teste.viacep;
 
 import br.com.pgr.teste.comum.excecao.NegocioException;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
@@ -32,12 +32,15 @@ public class ViaCepClient {
                             .onStatus(
                                     HttpStatusCode::is4xxClientError,
                                     (req, res) -> {
-                                        throw new NegocioException("CEP inválido", HttpStatus.BAD_REQUEST);
+                                        throw new NegocioException(
+                                                "CEP inválido", HttpStatus.BAD_REQUEST);
                                     })
                             .onStatus(
                                     HttpStatusCode::is5xxServerError,
                                     (req, res) -> {
-                                        throw new NegocioException("ViaCEP indisponível", HttpStatus.SERVICE_UNAVAILABLE);
+                                        throw new NegocioException(
+                                                "ViaCEP indisponível",
+                                                HttpStatus.SERVICE_UNAVAILABLE);
                                     })
                             .body(ViaCepResposta.class);
             if (resp == null || resp.isErro()) {

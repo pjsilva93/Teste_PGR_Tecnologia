@@ -45,21 +45,13 @@ public class ManipuladorExcecaoGlobal {
     @ExceptionHandler(AuthenticationException.class)
     ResponseEntity<ApiErro> handleAutenticacao(HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(
-                        ApiErro.de(
-                                HttpStatus.UNAUTHORIZED,
-                                "Não autenticado",
-                                req.getRequestURI()));
+                .body(ApiErro.de(HttpStatus.UNAUTHORIZED, "Não autenticado", req.getRequestURI()));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ApiErro> handleIntegridade(HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(
-                        ApiErro.de(
-                                HttpStatus.CONFLICT,
-                                "Conflito de dados",
-                                req.getRequestURI()));
+                .body(ApiErro.de(HttpStatus.CONFLICT, "Conflito de dados", req.getRequestURI()));
     }
 
     @ExceptionHandler(Exception.class)

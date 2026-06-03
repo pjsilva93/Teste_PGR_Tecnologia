@@ -40,7 +40,9 @@ public class EnderecoService {
     }
 
     public Page<EnderecoResposta> listarDoUsuario(UUID usuarioId, Pageable pageable) {
-        return enderecoRepository.findByUsuarioId(usuarioId, pageable).map(enderecoMapper::paraResposta);
+        return enderecoRepository
+                .findByUsuarioId(usuarioId, pageable)
+                .map(enderecoMapper::paraResposta);
     }
 
     public EnderecoResposta buscarPorId(UUID id, UUID usuarioId) {

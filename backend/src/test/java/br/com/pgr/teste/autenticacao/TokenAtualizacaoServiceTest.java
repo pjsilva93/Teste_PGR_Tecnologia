@@ -3,7 +3,6 @@ package br.com.pgr.teste.autenticacao;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -25,19 +24,23 @@ import org.springframework.http.HttpStatus;
 @ExtendWith(MockitoExtension.class)
 class TokenAtualizacaoServiceTest {
 
-    @Mock
-    TokenAtualizacaoRepository repo;
+    @Mock TokenAtualizacaoRepository repo;
 
     private TokenAtualizacaoService service;
     private static final String SECRET = "test_secret_de_pelo_menos_32_bytes_para_testes_unitarios";
 
     @BeforeEach
     void setup() {
-        SegurancaPropriedades props = new SegurancaPropriedades(
-                null,
-                null,
-                new SegurancaPropriedades.Jwt(SECRET, Duration.ofMinutes(15), Duration.ofDays(7), "teste-pgr", "teste-pgr-web")
-        );
+        SegurancaPropriedades props =
+                new SegurancaPropriedades(
+                        null,
+                        null,
+                        new SegurancaPropriedades.Jwt(
+                                SECRET,
+                                Duration.ofMinutes(15),
+                                Duration.ofDays(7),
+                                "teste-pgr",
+                                "teste-pgr-web"));
         service = new TokenAtualizacaoService(repo, props);
     }
 
@@ -95,8 +98,10 @@ class TokenAtualizacaoServiceTest {
 
         assertThatThrownBy(() -> service.rotacionar("invalido", "agent", "127.0.0.1"))
                 .isInstanceOf(NegocioException.class)
-                .satisfies(e -> assertThat(((NegocioException) e).getStatus())
-                        .isEqualTo(HttpStatus.UNAUTHORIZED));
+                .satisfies(
+                        e ->
+                                assertThat(((NegocioException) e).getStatus())
+                                        .isEqualTo(HttpStatus.UNAUTHORIZED));
     }
 
     private Usuario criarUsuario() {

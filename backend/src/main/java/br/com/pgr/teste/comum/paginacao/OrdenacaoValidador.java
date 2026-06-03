@@ -15,8 +15,7 @@ public class OrdenacaoValidador {
             }
         }
         if (sort.isUnsorted()) sort = Sort.by(Sort.Direction.ASC, padrao);
-        return PageRequest.of(
-                input.getPageNumber(), Math.min(input.getPageSize(), 100), sort);
+        return PageRequest.of(input.getPageNumber(), Math.min(input.getPageSize(), 100), sort);
     }
 
     private OrdenacaoValidador() {}

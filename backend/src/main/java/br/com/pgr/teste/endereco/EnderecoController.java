@@ -41,8 +41,7 @@ public class EnderecoController {
     @GetMapping
     @Operation(summary = "Lista endereços do usuário autenticado")
     public PaginaResposta<EnderecoResposta> listar(
-            @PageableDefault(size = 20) Pageable pageable,
-            @AuthenticationPrincipal Jwt jwt) {
+            @PageableDefault(size = 20) Pageable pageable, @AuthenticationPrincipal Jwt jwt) {
         UUID usuarioId = UUID.fromString(jwt.getSubject());
         return PaginaResposta.de(
                 enderecoService.listarDoUsuario(
@@ -60,8 +59,7 @@ public class EnderecoController {
     @Operation(summary = "Cria novo endereço com auto-fill via ViaCEP")
     public ResponseEntity<EnderecoResposta> criar(
             @Valid @RequestBody CriarEnderecoRequest req, @AuthenticationPrincipal Jwt jwt) {
-        EnderecoResposta criado =
-                enderecoService.criar(UUID.fromString(jwt.getSubject()), req);
+        EnderecoResposta criado = enderecoService.criar(UUID.fromString(jwt.getSubject()), req);
         return ResponseEntity.created(URI.create("/enderecos/" + criado.id())).body(criado);
     }
 

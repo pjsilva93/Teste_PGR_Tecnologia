@@ -27,10 +27,7 @@ public class AuditoriaListagemService {
             spec = spec.and((root, q, cb) -> cb.equal(root.get("acao"), acao.name()));
         }
         if (usuarioAtorId != null) {
-            spec =
-                    spec.and(
-                            (root, q, cb) ->
-                                    cb.equal(root.get("usuarioAtorId"), usuarioAtorId));
+            spec = spec.and((root, q, cb) -> cb.equal(root.get("usuarioAtorId"), usuarioAtorId));
         }
         return repo.findAll(spec, pageable).map(mapper::paraResposta);
     }
