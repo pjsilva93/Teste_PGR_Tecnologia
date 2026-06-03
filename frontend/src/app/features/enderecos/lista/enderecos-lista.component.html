@@ -1,0 +1,67 @@
+<div class="header">
+  <h2>Meus Endereços</h2>
+  <button mat-raised-button color="primary" (click)="abrirFormulario()">
+    <mat-icon>add</mat-icon> Novo Endereço
+  </button>
+</div>
+
+@if (carregando()) {
+  <mat-spinner style="margin: 40px auto; display: block"></mat-spinner>
+} @else if (enderecos().length === 0) {
+  <mat-card>
+    <mat-card-content style="text-align: center; padding: 32px">
+      <mat-icon style="font-size: 48px; color: var(--mat-sys-on-surface-variant)">location_off</mat-icon>
+      <p>Nenhum endereço cadastrado</p>
+      <button mat-raised-button color="primary" (click)="abrirFormulario()">
+        Adicionar primeiro endereço
+      </button>
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card>
+    <table mat-table [dataSource]="enderecos()" class="w-full">
+      <ng-container matColumnDef="cep">
+        <th mat-header-cell *matHeaderCellDef>CEP</th>
+        <td mat-cell *matCellDef="let e">{{ e.cep }}</td>
+      </ng-container>
+      <ng-container matColumnDef="logradouro">
+        <th mat-header-cell *matHeaderCellDef>Logradouro</th>
+        <td mat-cell *matCellDef="let e">{{ e.logradouro }}{{ e.numero ? ', ' + e.numero : '' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="numero">
+        <th mat-header-cell *matHeaderCellDef>Bairro</th>
+        <td mat-cell *matCellDef="let e">{{ e.bairro }}</td>
+      </ng-container>
+      <ng-container matColumnDef="cidade">
+        <th mat-header-cell *matHeaderCellDef>Cidade</th>
+        <td mat-cell *matCellDef="let e">{{ e.cidade }}</td>
+      </ng-container>
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let e">{{ e.estado }}</td>
+      </ng-container>
+      <ng-container matColumnDef="acoes">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let e">
+          <button mat-icon-button (click)="abrirFormulario(e)" title="Editar">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="deletar(e.id)" title="Excluir">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+      <tr mat-row *matRowDef="let row; columns: colunas;"></tr>
+    </table>
+
+    <mat-paginator
+      [length]="total()"
+      [pageSize]="tamanho"
+      [pageSizeOptions]="[5, 10, 25]"
+      (page)="mudarPagina($event)"
+      showFirstLastButtons>
+    </mat-paginator>
+  </mat-card>
+}
