@@ -1,0 +1,13 @@
+app:
+  jwt:
+    secret: test_secret_de_pelo_menos_32_bytes_para_testes_unitarios
+  auditoria:
+    hash-secret: test_audit_secret_pelo_menos_32_bytes_testes_unitarios
+  limite-taxa:
+    enabled: false
+  cookie:
+    secure: false
+
+logging:
+  level:
+    br.com.pgr.teste: WARN

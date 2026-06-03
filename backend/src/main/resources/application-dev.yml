@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/pgr_teste
+    username: pgr
+    password: pgr
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    br.com.pgr.teste: DEBUG
+    org.springframework.security: DEBUG
