@@ -36,8 +36,8 @@ export class AuditoriaComponent implements OnInit {
     this.carregando.set(true);
     this.auditoriaService.listar(this.pagina, this.tamanho).subscribe({
       next: page => {
-        this.registros.set(page.content);
-        this.total.set(page.totalElements);
+        this.registros.set(page.conteudo);
+        this.total.set(page.totalElementos);
         this.carregando.set(false);
       },
       error: () => this.carregando.set(false)

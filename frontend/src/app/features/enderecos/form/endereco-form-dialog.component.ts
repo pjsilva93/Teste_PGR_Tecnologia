@@ -27,7 +27,7 @@ export class EnderecoFormDialogComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   readonly dialogRef = inject(MatDialogRef<EnderecoFormDialogComponent>);
 
-  constructor(@Inject(MAT_DIALOG_DATA) readonly data: { usuarioId: string; endereco?: Endereco }) {}
+  constructor(@Inject(MAT_DIALOG_DATA) readonly data: { endereco?: Endereco }) {}
 
   readonly form = this.fb.group({
     cep: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
@@ -71,7 +71,10 @@ export class EnderecoFormDialogComponent implements OnInit {
           estado: via.uf || this.form.value.estado
         });
       },
-      error: () => this.buscandoCep.set(false)
+      error: () => {
+        this.buscandoCep.set(false);
+        this.snackBar.open('CEP não encontrado', 'Fechar', { duration: 4000 });
+      }
     });
   }
 
@@ -83,8 +86,8 @@ export class EnderecoFormDialogComponent implements OnInit {
       Object.entries(raw).map(([k, v]) => [k, v ?? undefined])
     ) as Record<string, string | undefined>;
     const obs = this.isEdicao()
-      ? this.enderecoService.atualizar(this.data.usuarioId, this.data.endereco!.id, payload)
-      : this.enderecoService.criar(this.data.usuarioId, payload as any);
+      ? this.enderecoService.atualizar(this.data.endereco!.id, payload)
+      : this.enderecoService.criar(payload as any);
 
     obs.subscribe({
       next: () => {
@@ -92,7 +95,7 @@ export class EnderecoFormDialogComponent implements OnInit {
         this.dialogRef.close(true);
       },
       error: err => {
-        this.snackBar.open(err.error?.message ?? 'Erro ao salvar', 'Fechar', { duration: 4000 });
+        this.snackBar.open(err.error?.mensagem ?? err.error?.message ?? 'Erro ao salvar', 'Fechar', { duration: 4000 });
         this.salvando.set(false);
       }
     });

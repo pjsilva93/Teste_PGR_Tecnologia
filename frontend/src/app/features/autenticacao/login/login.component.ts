@@ -43,7 +43,7 @@ export class LoginComponent {
     this.auth.login({ email: email!, senha: senha! }).subscribe({
       next: () => this.router.navigate(['/app/dashboard']),
       error: err => {
-        this.erro.set(err.error?.message ?? 'Credenciais inválidas');
+        this.erro.set(err.error?.mensagem ?? err.error?.message ?? 'Credenciais inválidas');
         this.carregando.set(false);
       }
     });

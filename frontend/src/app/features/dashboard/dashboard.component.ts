@@ -11,9 +11,9 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule, RouterLink, MatCardModule, MatButtonModule, MatIconModule],
   template: `
-    <h2>Bem-vindo, {{ auth.usuario()?.nome }}!</h2>
-    <div class="cards-grid">
-      <mat-card>
+    <h2 data-testid="titulo-dashboard">Bem-vindo, {{ auth.usuario()?.nome }}!</h2>
+    <div class="cards-grid" data-testid="cards-dashboard">
+      <mat-card data-testid="card-enderecos">
         <mat-card-header>
           <mat-icon mat-card-avatar>location_on</mat-icon>
           <mat-card-title>Endereços</mat-card-title>
@@ -23,7 +23,7 @@ import { AuthService } from '../../core/services/auth.service';
           <a mat-button color="primary" routerLink="/app/enderecos">Ver endereços</a>
         </mat-card-actions>
       </mat-card>
-      <mat-card>
+      <mat-card data-testid="card-minha-conta">
         <mat-card-header>
           <mat-icon mat-card-avatar>person</mat-icon>
           <mat-card-title>Minha Conta</mat-card-title>
@@ -34,7 +34,7 @@ import { AuthService } from '../../core/services/auth.service';
         </mat-card-actions>
       </mat-card>
       @if (auth.isAdmin()) {
-        <mat-card>
+        <mat-card data-testid="card-usuarios">
           <mat-card-header>
             <mat-icon mat-card-avatar>group</mat-icon>
             <mat-card-title>Usuários</mat-card-title>
@@ -44,7 +44,7 @@ import { AuthService } from '../../core/services/auth.service';
             <a mat-button color="primary" routerLink="/app/usuarios">Gerenciar</a>
           </mat-card-actions>
         </mat-card>
-        <mat-card>
+        <mat-card data-testid="card-auditoria">
           <mat-card-header>
             <mat-icon mat-card-avatar>history</mat-icon>
             <mat-card-title>Auditoria</mat-card-title>

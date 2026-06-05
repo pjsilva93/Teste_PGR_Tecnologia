@@ -1,59 +1,59 @@
 <div class="header">
   <h2>Meus Endereços</h2>
-  <button mat-raised-button color="primary" (click)="abrirFormulario()">
+  <button mat-raised-button color="primary" (click)="abrirFormulario()" data-testid="botao-novo-endereco">
     <mat-icon>add</mat-icon> Novo Endereço
   </button>
 </div>
 
 @if (carregando()) {
-  <mat-spinner style="margin: 40px auto; display: block"></mat-spinner>
+  <mat-spinner style="margin: 40px auto; display: block" data-testid="loader-enderecos"></mat-spinner>
 } @else if (enderecos().length === 0) {
-  <mat-card>
+  <mat-card data-testid="estado-vazio-enderecos">
     <mat-card-content style="text-align: center; padding: 32px">
       <mat-icon style="font-size: 48px; color: var(--mat-sys-on-surface-variant)">location_off</mat-icon>
       <p>Nenhum endereço cadastrado</p>
-      <button mat-raised-button color="primary" (click)="abrirFormulario()">
+      <button mat-raised-button color="primary" (click)="abrirFormulario()" data-testid="botao-primeiro-endereco">
         Adicionar primeiro endereço
       </button>
     </mat-card-content>
   </mat-card>
 } @else {
   <mat-card>
-    <table mat-table [dataSource]="enderecos()" class="w-full">
+    <table mat-table [dataSource]="enderecos()" class="w-full" data-testid="tabela-enderecos">
       <ng-container matColumnDef="cep">
         <th mat-header-cell *matHeaderCellDef>CEP</th>
-        <td mat-cell *matCellDef="let e">{{ e.cep }}</td>
+        <td mat-cell *matCellDef="let e" data-testid="coluna-cep-endereco">{{ e.cep }}</td>
       </ng-container>
       <ng-container matColumnDef="logradouro">
         <th mat-header-cell *matHeaderCellDef>Logradouro</th>
-        <td mat-cell *matCellDef="let e">{{ e.logradouro }}{{ e.numero ? ', ' + e.numero : '' }}</td>
+        <td mat-cell *matCellDef="let e" data-testid="coluna-logradouro-endereco">{{ e.logradouro }}{{ e.numero ? ', ' + e.numero : '' }}</td>
       </ng-container>
       <ng-container matColumnDef="numero">
         <th mat-header-cell *matHeaderCellDef>Bairro</th>
-        <td mat-cell *matCellDef="let e">{{ e.bairro }}</td>
+        <td mat-cell *matCellDef="let e" data-testid="coluna-bairro-endereco">{{ e.bairro }}</td>
       </ng-container>
       <ng-container matColumnDef="cidade">
         <th mat-header-cell *matHeaderCellDef>Cidade</th>
-        <td mat-cell *matCellDef="let e">{{ e.cidade }}</td>
+        <td mat-cell *matCellDef="let e" data-testid="coluna-cidade-endereco">{{ e.cidade }}</td>
       </ng-container>
       <ng-container matColumnDef="estado">
         <th mat-header-cell *matHeaderCellDef>Estado</th>
-        <td mat-cell *matCellDef="let e">{{ e.estado }}</td>
+        <td mat-cell *matCellDef="let e" data-testid="coluna-estado-endereco">{{ e.estado }}</td>
       </ng-container>
       <ng-container matColumnDef="acoes">
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let e">
-          <button mat-icon-button (click)="abrirFormulario(e)" title="Editar">
+          <button mat-icon-button (click)="abrirFormulario(e)" title="Editar" [attr.data-testid]="'botao-editar-endereco-' + e.id">
             <mat-icon>edit</mat-icon>
           </button>
-          <button mat-icon-button color="warn" (click)="deletar(e.id)" title="Excluir">
+          <button mat-icon-button color="warn" (click)="deletar(e.id)" title="Excluir" [attr.data-testid]="'botao-deletar-endereco-' + e.id">
             <mat-icon>delete</mat-icon>
           </button>
         </td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="colunas"></tr>
-      <tr mat-row *matRowDef="let row; columns: colunas;"></tr>
+      <tr mat-row *matRowDef="let row; columns: colunas;" [attr.data-testid]="'linha-endereco-' + row.id"></tr>
     </table>
 
     <mat-paginator
@@ -61,7 +61,8 @@
       [pageSize]="tamanho"
       [pageSizeOptions]="[5, 10, 25]"
       (page)="mudarPagina($event)"
-      showFirstLastButtons>
+      showFirstLastButtons
+      data-testid="paginador-enderecos">
     </mat-paginator>
   </mat-card>
 }

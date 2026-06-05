@@ -1,7 +1,7 @@
 export interface Pagina<T> {
-  content: T[];
-  totalElements: number;
-  totalPages: number;
-  number: number;
-  size: number;
+  conteudo: T[];
+  totalElementos: number;
+  totalPaginas: number;
+  pagina: number;
+  tamanho: number;
 }

@@ -44,15 +44,14 @@ export class MinhaContaComponent implements OnInit {
   salvar(): void {
     if (this.form.invalid) return;
     this.carregando.set(true);
-    const id = this.auth.usuario()!.id;
     const { nome, email } = this.form.getRawValue();
-    this.usuarioService.atualizar(id, { nome: nome!, email: email! }).subscribe({
+    this.usuarioService.atualizarProprio({ nome: nome!, email: email! }).subscribe({
       next: () => {
         this.snackBar.open('Dados atualizados com sucesso!', 'Fechar', { duration: 3000 });
         this.carregando.set(false);
       },
       error: err => {
-        this.snackBar.open(err.error?.message ?? 'Erro ao atualizar', 'Fechar', { duration: 4000 });
+        this.snackBar.open(err.error?.mensagem ?? err.error?.message ?? 'Erro ao atualizar', 'Fechar', { duration: 4000 });
         this.carregando.set(false);
       }
     });

@@ -27,6 +27,10 @@ export class UsuarioService {
     return this.http.put<Usuario>(`${this.api}/${id}`, req);
   }
 
+  atualizarProprio(req: AtualizarUsuarioRequest): Observable<Usuario> {
+    return this.http.put<Usuario>(`${this.api}/eu`, req);
+  }
+
   deletar(id: string): Observable<void> {
     return this.http.delete<void>(`${this.api}/${id}`);
   }
