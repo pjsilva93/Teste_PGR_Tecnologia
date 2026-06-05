@@ -1,29 +1,48 @@
-<h2 data-testid="titulo-minha-conta">Minha Conta</h2>
-<mat-card style="max-width: 500px" data-testid="formulario-minha-conta">
-  <mat-card-content>
-    <form [formGroup]="form" (ngSubmit)="salvar()" class="form">
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Nome</mat-label>
-        <input matInput formControlName="nome" data-testid="campo-nome-minha-conta" />
-        @if (form.get('nome')?.hasError('required')) {
-          <mat-error>Nome é obrigatório</mat-error>
-        }
-      </mat-form-field>
+<div data-testid="titulo-minha-conta">
+  <app-page-header titulo="Minha conta" sub="Atualize seus dados pessoais"></app-page-header>
+</div>
 
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>E-mail</mat-label>
-        <input matInput type="email" formControlName="email" data-testid="campo-email-minha-conta" />
-        @if (form.get('email')?.hasError('email')) {
-          <mat-error>E-mail inválido</mat-error>
-        }
-      </mat-form-field>
+<div data-testid="formulario-minha-conta" class="max-w-xl mx-auto rounded-lg border p-6" style="background: var(--bg-1); border-color: var(--border-soft)">
+  <div class="flex items-center gap-4 mb-6">
+    <app-avatar [nome]="usuario?.nome ?? '?'" [size]="64"></app-avatar>
+    <div>
+      <div class="text-base font-semibold" style="color: var(--text-1)">{{ usuario?.nome }}</div>
+      <div class="text-sm" style="color: var(--text-2)">{{ usuario?.email }}</div>
+      <div class="text-[11px] mt-1 inline-block px-2 py-0.5 rounded border"
+           [style.background]="usuario?.papel === 'ADMIN' ? 'rgba(168,85,247,0.15)' : 'rgba(99,102,241,0.12)'"
+           [style.color]="usuario?.papel === 'ADMIN' ? '#D8B4FE' : '#A5B4FC'"
+           [style.borderColor]="usuario?.papel === 'ADMIN' ? 'rgba(168,85,247,0.3)' : 'rgba(99,102,241,0.3)'">
+        {{ usuario?.papel }}
+      </div>
+    </div>
+  </div>
 
-      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || carregando()" data-testid="botao-salvar-minha-conta">
+  <form [formGroup]="form" (ngSubmit)="salvar()" class="flex flex-col gap-4">
+    <div>
+      <label class="block text-xs font-medium mb-1.5" style="color: var(--text-2)">Nome</label>
+      <input data-testid="campo-nome-minha-conta" formControlName="nome" class="ui-input"/>
+    </div>
+    <div>
+      <label class="block text-xs font-medium mb-1.5" style="color: var(--text-2)">E-mail</label>
+      <input data-testid="campo-email-minha-conta" type="email" formControlName="email" class="ui-input"/>
+    </div>
+
+    @if (mensagem()) {
+      <div class="text-sm px-3 py-2 rounded-md border"
+           [style.background]="sucesso() ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)'"
+           [style.borderColor]="sucesso() ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'"
+           [style.color]="sucesso() ? '#6EE7B7' : '#FCA5A5'">
+        {{ mensagem() }}
+      </div>
+    }
+
+    <div class="flex justify-end pt-2 border-t" style="border-color: var(--border-soft)">
+      <button data-testid="botao-salvar-minha-conta" type="submit" [disabled]="form.invalid || carregando()" class="ui-btn-primary">
         @if (carregando()) {
-          <mat-spinner diameter="20" style="display:inline-block;margin-right:8px" data-testid="loader-minha-conta"></mat-spinner>
-        }
-        Salvar
+          <span data-testid="loader-minha-conta" class="inline-block w-3 h-3 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          Salvando…
+        } @else { Salvar alterações }
       </button>
-    </form>
-  </mat-card-content>
-</mat-card>
+    </div>
+  </form>
+</div>
