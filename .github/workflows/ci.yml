@@ -86,6 +86,75 @@ jobs:
         working-directory: frontend
         run: npm run build
 
+  # ── E2E ────────────────────────────────────────────────────────────────────
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+
+    env:
+      POSTGRES_DB: pgr_teste_e2e
+      POSTGRES_USER: pgr
+      POSTGRES_PASSWORD: pgr_e2e_pass
+      JWT_SECRET: ci_jwt_secret_de_pelo_menos_32_bytes_xyz
+      AUDIT_HASH_SECRET: ci_audit_secret_de_pelo_menos_32_bytes_xyz
+      CORS_ALLOWED_ORIGINS: http://localhost:4200
+      COOKIE_SECURE: 'false'
+      E2E_BASE_URL: http://localhost:4200
+      E2E_API_URL: http://localhost:8080
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Subir stack
+        run: docker compose up -d --build
+
+      - name: Aguardar servicos
+        shell: bash
+        run: |
+          for i in {1..90}; do
+            if curl -fsS http://localhost:8080/actuator/health >/dev/null &&
+               curl -fsS http://localhost:4200 >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      - name: Instalar dependencias E2E
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+
+      - name: Executar suite E2E
+        working-directory: e2e
+        run: npm test
+
+      - name: Publicar relatorio Playwright
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: e2e/playwright-report/
+          if-no-files-found: ignore
+
+      - name: Exibir logs da stack
+        if: failure()
+        run: docker compose logs
+
+      - name: Encerrar stack
+        if: always()
+        run: docker compose down -v
+
   # ── Docker build ───────────────────────────────────────────────────────────
   docker:
     name: Docker build check
