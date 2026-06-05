@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.pgr-stat-card {
+  padding: 18px !important;
+}
+
+.pgr-stat-card__label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+  margin-bottom: 8px;
+}
+
+.pgr-stat-card__value {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--mat-sys-on-surface);
+  line-height: 1.1;
+  min-height: 32px;
+}
+
+.pgr-stat-card__skeleton {
+  display: inline-block;
+  width: 72px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--mat-sys-surface-container-high);
+  animation: pgr-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pgr-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.pgr-stat-card__delta {
+  font-size: 12px;
+  margin-top: 6px;
+  font-weight: 500;
+}
