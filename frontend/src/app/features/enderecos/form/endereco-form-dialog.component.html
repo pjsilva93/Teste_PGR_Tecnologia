@@ -1,58 +1,62 @@
-<h2 mat-dialog-title data-testid="titulo-form-endereco">{{ isEdicao() ? 'Editar' : 'Novo' }} Endereço</h2>
-<mat-dialog-content>
-  <form [formGroup]="form" class="form">
-    <div class="row">
-      <mat-form-field appearance="outline" class="cep-field">
-        <mat-label>CEP</mat-label>
-        <input matInput formControlName="cep" placeholder="00000000" maxlength="8" data-testid="campo-cep" />
-        @if (buscandoCep()) {
-          <mat-spinner matSuffix diameter="18" data-testid="loader-cep"></mat-spinner>
-        }
-        @if (form.get('cep')?.hasError('pattern')) {
-          <mat-error>CEP deve ter 8 dígitos</mat-error>
-        }
-      </mat-form-field>
-    </div>
+<div class="pgr-dialog__header">
+  <h2 mat-dialog-title data-testid="titulo-form-endereco">{{ isEdicao() ? 'Editar' : 'Novo' }} Endereço</h2>
+  <button mat-icon-button mat-dialog-close aria-label="Fechar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
 
-    <mat-form-field appearance="outline" class="w-full">
+<mat-dialog-content class="pgr-dialog__content">
+  <form [formGroup]="form" class="pgr-dialog__form">
+    <mat-form-field appearance="outline">
+      <mat-label>CEP</mat-label>
+      <input matInput formControlName="cep" placeholder="00000000" maxlength="8" data-testid="campo-cep" />
+      @if (buscandoCep()) {
+        <mat-spinner matSuffix diameter="18" data-testid="loader-cep"></mat-spinner>
+      }
+      @if (form.get('cep')?.hasError('pattern')) {
+        <mat-error>CEP deve ter 8 dígitos</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
       <mat-label>Logradouro</mat-label>
       <input matInput formControlName="logradouro" data-testid="campo-logradouro" />
     </mat-form-field>
 
-    <div class="row">
+    <div class="pgr-dialog__row">
       <mat-form-field appearance="outline">
         <mat-label>Número</mat-label>
         <input matInput formControlName="numero" data-testid="campo-numero" />
       </mat-form-field>
-      <mat-form-field appearance="outline" style="flex: 2">
+      <mat-form-field appearance="outline">
         <mat-label>Complemento</mat-label>
         <input matInput formControlName="complemento" data-testid="campo-complemento" />
       </mat-form-field>
     </div>
 
-    <mat-form-field appearance="outline" class="w-full">
+    <mat-form-field appearance="outline">
       <mat-label>Bairro</mat-label>
       <input matInput formControlName="bairro" data-testid="campo-bairro" />
     </mat-form-field>
 
-    <div class="row">
-      <mat-form-field appearance="outline" style="flex: 3">
+    <div class="pgr-dialog__row pgr-dialog__row--cidade">
+      <mat-form-field appearance="outline">
         <mat-label>Cidade</mat-label>
         <input matInput formControlName="cidade" data-testid="campo-cidade" />
       </mat-form-field>
       <mat-form-field appearance="outline">
-        <mat-label>Estado (UF)</mat-label>
+        <mat-label>UF</mat-label>
         <input matInput formControlName="estado" maxlength="2" data-testid="campo-estado" />
       </mat-form-field>
     </div>
   </form>
 </mat-dialog-content>
-<mat-dialog-actions align="end">
+
+<mat-dialog-actions class="pgr-dialog__actions" align="end">
   <button mat-button mat-dialog-close data-testid="botao-cancelar-endereco">Cancelar</button>
   <button mat-raised-button color="primary" (click)="salvar()" [disabled]="form.invalid || salvando()" data-testid="botao-salvar-endereco">
     @if (salvando()) {
-      <mat-spinner diameter="18" style="display:inline-block;margin-right:4px" data-testid="loader-salvar-endereco"></mat-spinner>
-    }
-    Salvar
+      <mat-spinner diameter="18" data-testid="loader-salvar-endereco"></mat-spinner>
+    } @else { Salvar }
   </button>
 </mat-dialog-actions>
