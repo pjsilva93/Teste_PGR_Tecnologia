@@ -1,6 +1,5 @@
 export interface Endereco {
   id: string;
-  usuarioId: string;
   cep: string;
   logradouro: string;
   numero?: string;
@@ -30,6 +29,11 @@ export interface AtualizarEnderecoRequest {
   bairro?: string;
   cidade?: string;
   estado?: string;
+}
+
+export interface EnderecoBuscaResposta {
+  id: string;
+  descricaoCurta: string;
 }
 
 export interface ViaCepResposta {

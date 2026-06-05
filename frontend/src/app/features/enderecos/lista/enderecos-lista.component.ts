@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
@@ -9,6 +9,7 @@ import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { EnderecoService } from '../../../core/services/endereco.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { Endereco } from '../../../core/models/endereco.model';
 import { EnderecoFormDialogComponent } from '../form/endereco-form-dialog.component';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
@@ -29,11 +30,16 @@ export class EnderecosListaComponent implements OnInit {
   private readonly enderecoService = inject(EnderecoService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  readonly auth = inject(AuthService);
 
   readonly colunas = ['cep', 'logradouro', 'numero', 'cidade', 'estado', 'acoes'];
   readonly enderecos = signal<Endereco[]>([]);
   readonly total = signal(0);
   readonly carregando = signal(false);
+  readonly titulo = computed(() => this.auth.isAdmin() ? 'Endereços' : 'Meus endereços');
+  readonly subtitulo = computed(() =>
+    this.auth.isAdmin() ? 'Catálogo de endereços do sistema' : 'Endereços vinculados à sua conta'
+  );
   pagina = 0;
   tamanho = 10;
 
@@ -43,7 +49,10 @@ export class EnderecosListaComponent implements OnInit {
 
   carregar(): void {
     this.carregando.set(true);
-    this.enderecoService.listar(this.pagina, this.tamanho).subscribe({
+    const obs = this.auth.isAdmin()
+      ? this.enderecoService.listarCatalogo(this.pagina, this.tamanho)
+      : this.enderecoService.listarMeus(this.pagina, this.tamanho);
+    obs.subscribe({
       next: page => {
         this.enderecos.set(page.conteudo);
         this.total.set(page.totalElementos);

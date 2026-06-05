@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { Usuario, CriarUsuarioRequest, AtualizarUsuarioRequest } from '../models/usuario.model';
+import { Usuario, CriarUsuarioRequest, AtualizarUsuarioRequest, UsuarioBuscaResposta } from '../models/usuario.model';
 import { Pagina } from '../models/pagina.model';
 import { Observable } from 'rxjs';
 
@@ -13,6 +13,11 @@ export class UsuarioService {
   listar(pagina = 0, tamanho = 10): Observable<Pagina<Usuario>> {
     const params = new HttpParams().set('page', pagina).set('size', tamanho).set('sort', 'nome,asc');
     return this.http.get<Pagina<Usuario>>(this.api, { params });
+  }
+
+  buscarPorTermo(termo: string, pagina = 0, tamanho = 10): Observable<Pagina<UsuarioBuscaResposta>> {
+    const params = new HttpParams().set('termo', termo).set('page', pagina).set('size', tamanho);
+    return this.http.get<Pagina<UsuarioBuscaResposta>>(`${this.api}/busca`, { params });
   }
 
   buscar(id: string): Observable<Usuario> {

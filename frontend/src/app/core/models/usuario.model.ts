@@ -20,4 +20,11 @@ export interface CriarUsuarioRequest {
 export interface AtualizarUsuarioRequest {
   nome?: string;
   email?: string;
+  papel?: Papel;
+}
+
+export interface UsuarioBuscaResposta {
+  id: string;
+  nome: string;
+  email: string;
 }

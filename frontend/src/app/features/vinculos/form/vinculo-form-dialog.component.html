@@ -1,0 +1,66 @@
+<div class="pgr-dialog__header">
+  <h2 mat-dialog-title data-testid="titulo-form-vinculo">Novo Vínculo</h2>
+  <button mat-icon-button mat-dialog-close aria-label="Fechar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="pgr-dialog__content">
+  <form class="pgr-dialog__form">
+    <mat-form-field appearance="outline">
+      <mat-label>Usuário</mat-label>
+      <input
+        matInput
+        [matAutocomplete]="autoUsuario"
+        [formControl]="usuarioControl"
+        placeholder="Digite ao menos 2 caracteres..."
+        data-testid="campo-usuario-vinculo" />
+      @if (carregandoUsuarios()) {
+        <mat-spinner matSuffix diameter="18"></mat-spinner>
+      }
+      <mat-autocomplete #autoUsuario="matAutocomplete" [displayWith]="displayUsuario">
+        @for (u of usuariosFiltrados(); track u.id) {
+          <mat-option [value]="u">
+            <div class="pgr-auto-option">
+              <strong>{{ u.nome }}</strong>
+              <small>{{ u.email }}</small>
+            </div>
+          </mat-option>
+        }
+        @if (!carregandoUsuarios() && usuariosFiltrados().length === 0) {
+          <mat-option disabled>Nenhum usuário encontrado</mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Endereço</mat-label>
+      <input
+        matInput
+        [matAutocomplete]="autoEndereco"
+        [formControl]="enderecoControl"
+        placeholder="Busque por CEP, logradouro ou cidade..."
+        data-testid="campo-endereco-vinculo" />
+      @if (carregandoEnderecos()) {
+        <mat-spinner matSuffix diameter="18"></mat-spinner>
+      }
+      <mat-autocomplete #autoEndereco="matAutocomplete" [displayWith]="displayEndereco">
+        @for (e of enderecosFiltrados(); track e.id) {
+          <mat-option [value]="e">{{ e.descricaoCurta }}</mat-option>
+        }
+        @if (!carregandoEnderecos() && enderecosFiltrados().length === 0) {
+          <mat-option disabled>Nenhum endereço encontrado</mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions class="pgr-dialog__actions" align="end">
+  <button mat-button mat-dialog-close data-testid="botao-cancelar-vinculo">Cancelar</button>
+  <button mat-raised-button color="primary" (click)="salvar()" [disabled]="!podeVincular()" data-testid="botao-salvar-vinculo">
+    @if (salvando()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else { Vincular }
+  </button>
+</mat-dialog-actions>

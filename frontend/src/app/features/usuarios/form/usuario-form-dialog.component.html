@@ -1,0 +1,54 @@
+<div class="pgr-dialog__header">
+  <h2 mat-dialog-title data-testid="titulo-form-usuario">{{ isEdicao() ? 'Editar' : 'Novo' }} Usuário</h2>
+  <button mat-icon-button mat-dialog-close aria-label="Fechar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="pgr-dialog__content">
+  <form [formGroup]="form" class="pgr-dialog__form">
+    <mat-form-field appearance="outline">
+      <mat-label>Nome</mat-label>
+      <input matInput formControlName="nome" data-testid="campo-nome-usuario" />
+      @if (form.get('nome')?.hasError('minlength')) {
+        <mat-error>Mínimo 2 caracteres</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>E-mail</mat-label>
+      <input matInput type="email" formControlName="email" data-testid="campo-email-usuario" />
+      @if (form.get('email')?.hasError('email')) {
+        <mat-error>E-mail inválido</mat-error>
+      }
+    </mat-form-field>
+
+    @if (!isEdicao()) {
+      <mat-form-field appearance="outline">
+        <mat-label>Senha</mat-label>
+        <input matInput type="password" formControlName="senha" autocomplete="new-password" data-testid="campo-senha-usuario" />
+        @if (form.get('senha')?.hasError('minlength')) {
+          <mat-error>Mínimo 8 caracteres</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Papel</mat-label>
+      <mat-select formControlName="papel" data-testid="campo-papel-usuario">
+        @for (p of papeis; track p) {
+          <mat-option [value]="p">{{ p }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions class="pgr-dialog__actions" align="end">
+  <button mat-button mat-dialog-close data-testid="botao-cancelar-usuario">Cancelar</button>
+  <button mat-raised-button color="primary" (click)="salvar()" [disabled]="form.invalid || salvando()" data-testid="botao-salvar-usuario">
+    @if (salvando()) {
+      <mat-spinner diameter="18" data-testid="loader-salvar-usuario"></mat-spinner>
+    } @else { Salvar }
+  </button>
+</mat-dialog-actions>

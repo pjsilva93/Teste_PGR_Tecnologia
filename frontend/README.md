@@ -36,8 +36,8 @@ src/
 │   │   ├── guards/        # auth.guard.ts
 │   │   ├── interceptors/  # auth.interceptor.ts
 │   │   ├── models/        # *.model.ts
-│   │   └── services/      # auth/usuario/endereco/auditoria/estatisticas
-│   ├── features/          # 9 telas: login, cadastro, shell, dashboard, usuarios, enderecos, auditoria
+│   │   └── services/      # auth/usuario/endereco/vinculo/estatisticas
+│   ├── features/          # telas: login, shell, dashboard, minha-conta, usuarios, enderecos, vinculos
 │   ├── shared/ui/         # componentes wrappers visuais (avatar, logo, page-header, etc.)
 │   ├── app.config.ts
 │   └── app.routes.ts

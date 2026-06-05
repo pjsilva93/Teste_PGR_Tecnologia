@@ -8,10 +8,12 @@ import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { UsuarioService } from '../../../core/services/usuario.service';
 import { Usuario } from '../../../core/models/usuario.model';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
+import { UsuarioFormDialogComponent } from '../form/usuario-form-dialog.component';
 
 @Component({
   selector: 'app-usuarios-lista',
@@ -20,6 +22,7 @@ import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
     CommonModule, MatTableModule, MatPaginatorModule,
     MatButtonModule, MatIconModule, MatCardModule,
     MatChipsModule, MatSnackBarModule, MatProgressSpinnerModule,
+    MatDialogModule,
     PageHeaderComponent, AvatarComponent
   ],
   templateUrl: './usuarios-lista.component.html',
@@ -28,6 +31,7 @@ import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
 export class UsuariosListaComponent implements OnInit {
   private readonly usuarioService = inject(UsuarioService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
 
   readonly colunas = ['nome', 'email', 'papel', 'ativo', 'criadoEm', 'acoes'];
   readonly usuarios = signal<Usuario[]>([]);
@@ -56,6 +60,22 @@ export class UsuariosListaComponent implements OnInit {
     this.pagina = ev.pageIndex;
     this.tamanho = ev.pageSize;
     this.carregar();
+  }
+
+  novo(): void {
+    const ref = this.dialog.open(UsuarioFormDialogComponent, {
+      data: {},
+      width: '480px'
+    });
+    ref.afterClosed().subscribe(salvou => { if (salvou) this.carregar(); });
+  }
+
+  editar(usuario: Usuario): void {
+    const ref = this.dialog.open(UsuarioFormDialogComponent, {
+      data: { usuario },
+      width: '480px'
+    });
+    ref.afterClosed().subscribe(salvou => { if (salvou) this.carregar(); });
   }
 
   deletar(id: string, nome: string): void {

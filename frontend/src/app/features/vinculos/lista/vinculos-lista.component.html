@@ -1,0 +1,60 @@
+<div class="pgr-list-toolbar">
+  <app-page-header crumb="Administração" titulo="Vínculos Usuário-Endereço" sub="Quem tem acesso a quais endereços" data-testid="titulo-vinculos"></app-page-header>
+  <button mat-raised-button color="primary" (click)="novo()" data-testid="botao-novo-vinculo">
+    <mat-icon>link</mat-icon> Novo Vínculo
+  </button>
+</div>
+
+@if (carregando()) {
+  <mat-spinner class="pgr-loader" data-testid="loader-vinculos"></mat-spinner>
+} @else if (vinculos().length === 0) {
+  <mat-card appearance="outlined" class="pgr-empty-card" data-testid="vazio-vinculos">
+    <div class="pgr-empty">
+      <div class="pgr-empty__icon"><mat-icon>link_off</mat-icon></div>
+      <h3 class="pgr-empty__title">Nenhum vínculo registrado</h3>
+      <p class="pgr-empty__sub">Crie o primeiro vínculo entre um usuário e um endereço</p>
+      <button mat-raised-button color="primary" (click)="novo()">+ Vincular agora</button>
+    </div>
+  </mat-card>
+} @else {
+  <mat-card appearance="outlined" class="pgr-list-card">
+    <table mat-table [dataSource]="vinculos()" class="pgr-list-table w-full" data-testid="tabela-vinculos">
+      <ng-container matColumnDef="usuario">
+        <th mat-header-cell *matHeaderCellDef>Usuário</th>
+        <td mat-cell *matCellDef="let v" data-testid="coluna-usuario-vinculo">
+          <div class="pgr-cell-stack">
+            <strong>{{ v.usuarioNome }}</strong>
+            <small>{{ v.usuarioEmail }}</small>
+          </div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="endereco">
+        <th mat-header-cell *matHeaderCellDef>Endereço</th>
+        <td mat-cell *matCellDef="let v" data-testid="coluna-endereco-vinculo">{{ v.enderecoResumo }}</td>
+      </ng-container>
+      <ng-container matColumnDef="criadoEm">
+        <th mat-header-cell *matHeaderCellDef>Vinculado em</th>
+        <td mat-cell *matCellDef="let v">{{ v.criadoEm | date:'dd MMM yyyy HH:mm' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="acoes">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let v">
+          <button mat-icon-button color="warn" (click)="remover(v)" title="Desvincular" [attr.data-testid]="'botao-remover-vinculo-' + v.usuarioId + '-' + v.enderecoId">
+            <mat-icon>link_off</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+      <tr mat-row *matRowDef="let row; columns: colunas;"></tr>
+    </table>
+
+    <mat-paginator
+      [length]="total()"
+      [pageSize]="tamanho"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="mudarPagina($event)"
+      showFirstLastButtons>
+    </mat-paginator>
+  </mat-card>
+}
