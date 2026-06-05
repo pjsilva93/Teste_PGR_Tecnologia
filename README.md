@@ -28,7 +28,7 @@ cp .env.example .env
 docker compose up --build
 
 # 3. Acesse
-# Frontend:   http://localhost
+# Frontend:   http://localhost:4200
 # Backend:    http://localhost:8080
 # Swagger UI: http://localhost:8080/swagger-ui.html
 ```
@@ -38,7 +38,7 @@ docker compose up --build
 | Campo | Valor |
 |-------|-------|
 | E-mail | `admin@pgr.com.br` |
-| Senha | `Admin@123` |
+| Senha | `Admin@2024!` |
 | Papel | ADMIN |
 
 ## Desenvolvimento local
@@ -84,6 +84,19 @@ cd backend
 | UsuarioRepositoryTest | 5 | Testcontainers (CI) |
 | EnderecoRepositoryTest | 3 | Testcontainers (CI) |
 | TesteApplicationTests | 1 | Testcontainers (CI) |
+
+### Testes E2E
+
+Com a stack Docker em execução:
+
+```bash
+cd e2e
+npm ci
+npx playwright install chromium firefox webkit
+npm test
+```
+
+A suíte cobre 32 cenários em Chromium e Firefox no CI. WebKit fica disponível localmente. Consulte [`e2e/README.md`](e2e/README.md) para os comandos e variáveis.
 
 ## Funcionalidades
 
@@ -147,6 +160,7 @@ Teste_PGR_Tecnologia/
 │   └── src/app/
 │       ├── core/         # AuthService (Signals), interceptores, guards, modelos
 │       └── features/     # Login, Shell, Dashboard, CRUD, Auditoria
+├── e2e/                  # Playwright: fluxos de tela, RBAC e segurança
 ├── docs/arquitetura/     # ADRs (Architecture Decision Records)
 ├── .github/workflows/    # CI com GitHub Actions
 ├── docker-compose.yml
@@ -165,8 +179,8 @@ Teste_PGR_Tecnologia/
 | GET | `/usuarios` | Listar todos | ADMIN |
 | GET/PUT | `/usuarios/{id}` | Buscar/editar | ADMIN ou dono |
 | DELETE | `/usuarios/{id}` | Remover | ADMIN |
-| GET/POST | `/usuarios/{id}/enderecos` | Listar/criar endereços | Dono |
-| GET/PUT/DELETE | `/usuarios/{id}/enderecos/{eid}` | CRUD endereço | Dono |
+| GET/POST | `/enderecos` | Listar/criar endereços do usuário autenticado | Autenticado |
+| GET/PUT/DELETE | `/enderecos/{id}` | CRUD de endereço com ownership | Dono |
 | GET | `/cep/{cep}` | Consulta ViaCEP | Autenticado |
 | GET | `/auditoria` | Logs de auditoria | ADMIN |
 
