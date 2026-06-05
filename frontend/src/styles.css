@@ -1,0 +1,105 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+
+@import "@spartan-ng/brain/hlm-tailwind-preset.css";
+
+/* === TOKENS DE COR — superfícies (dark only) === */
+:root {
+  --bg-0: #08080F;
+  --bg-1: #0F1117;
+  --bg-2: #15171F;
+  --border: #1F2937;
+  --border-soft: #1A1D26;
+
+  /* Marca */
+  --primary: #6366F1;
+  --primary-2: #818CF8;
+  --primary-dim: #312E81;
+  --accent: #22D3EE;
+
+  /* Estado */
+  --ok: #10B981;
+  --warn: #F59E0B;
+  --err: #EF4444;
+
+  /* Texto */
+  --text-1: #E5E7EB;
+  --text-2: #9CA3AF;
+  --text-3: #6B7280;
+
+  /* Gradiente da marca */
+  --grad-brand: linear-gradient(135deg, #6366F1 0%, #22D3EE 100%);
+
+  /* Forma */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Sombras */
+  --shadow-glow: 0 8px 20px rgba(99, 102, 241, 0.30);
+  --shadow-ring: 0 0 0 3px rgba(99, 102, 241, 0.20);
+  --shadow-deep: 0 20px 60px rgba(0, 0, 0, 0.40);
+
+  /* Motion */
+  --motion-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-medium: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Fontes */
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Aliases Tailwind utility — usados via theme inline abaixo */
+@theme inline {
+  --color-bg-0: var(--bg-0);
+  --color-bg-1: var(--bg-1);
+  --color-bg-2: var(--bg-2);
+  --color-border-strong: var(--border);
+  --color-border-soft: var(--border-soft);
+  --color-primary: var(--primary);
+  --color-primary-2: var(--primary-2);
+  --color-primary-dim: var(--primary-dim);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+/* === BASE === */
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+
+/* Scrollbar discreta dark */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-0); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+/* prefers-reduced-motion: derruba todas as transições */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
