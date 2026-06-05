@@ -1,0 +1,46 @@
+.pgr-logo {
+  display: inline-flex;
+  align-items: center;
+
+  &.with-text {
+    gap: 10px;
+  }
+}
+
+.pgr-logo__mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--pgr-grad-brand);
+  flex-shrink: 0;
+
+  &.with-glow {
+    box-shadow: var(--pgr-glow-indigo);
+  }
+}
+
+.pgr-logo__mark-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.3), transparent 50%);
+  pointer-events: none;
+}
+
+.pgr-logo__mark svg {
+  position: relative;
+  z-index: 1;
+}
+
+.pgr-logo__wordmark {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--mat-sys-on-surface);
+  white-space: nowrap;
+}
+
+.pgr-logo__wordmark-sub {
+  color: var(--mat-sys-on-surface-variant);
+  font-weight: 500;
+}
