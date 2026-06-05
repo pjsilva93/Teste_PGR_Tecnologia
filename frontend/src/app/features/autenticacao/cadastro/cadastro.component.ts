@@ -9,6 +9,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../../../core/services/auth.service';
+import { LogoComponent } from '../../../shared/ui/logo/logo.component';
+import { MatDividerModule } from '@angular/material/divider';
 
 function senhaForteValidator(control: AbstractControl) {
   const v = control.value ?? '';
@@ -26,7 +28,8 @@ function senhaForteValidator(control: AbstractControl) {
   imports: [
     CommonModule, ReactiveFormsModule, RouterLink,
     MatCardModule, MatFormFieldModule, MatInputModule,
-    MatButtonModule, MatIconModule, MatProgressSpinnerModule
+    MatButtonModule, MatIconModule, MatProgressSpinnerModule,
+    LogoComponent, MatDividerModule
   ],
   templateUrl: './cadastro.component.html',
   styleUrl: './cadastro.component.scss'
