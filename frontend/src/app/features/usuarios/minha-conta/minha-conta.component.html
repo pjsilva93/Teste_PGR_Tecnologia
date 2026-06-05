@@ -1,28 +1,35 @@
-<h2 data-testid="titulo-minha-conta">Minha Conta</h2>
-<mat-card style="max-width: 500px" data-testid="formulario-minha-conta">
-  <mat-card-content>
-    <form [formGroup]="form" (ngSubmit)="salvar()" class="form">
+<app-page-header titulo="Minha Conta" sub="Atualize seus dados pessoais" data-testid="titulo-minha-conta"></app-page-header>
+
+<mat-card class="pgr-account-card" appearance="outlined" data-testid="formulario-minha-conta">
+  <div class="pgr-account__user">
+    <app-avatar [nome]="usuario?.nome ?? '?'" [size]="64"></app-avatar>
+    <div class="pgr-account__user-info">
+      <div class="pgr-account__user-name">{{ usuario?.nome }}</div>
+      <div class="pgr-account__user-email">{{ usuario?.email }}</div>
+      <mat-chip class="pgr-chip" [class.admin]="usuario?.papel === 'ADMIN'">{{ usuario?.papel }}</mat-chip>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <mat-card-content class="pgr-account__form">
+    <form [formGroup]="form" (ngSubmit)="salvar()">
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>Nome</mat-label>
         <input matInput formControlName="nome" data-testid="campo-nome-minha-conta" />
-        @if (form.get('nome')?.hasError('required')) {
-          <mat-error>Nome é obrigatório</mat-error>
-        }
+        @if (form.get('nome')?.hasError('required')) { <mat-error>Nome é obrigatório</mat-error> }
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>E-mail</mat-label>
         <input matInput type="email" formControlName="email" data-testid="campo-email-minha-conta" />
-        @if (form.get('email')?.hasError('email')) {
-          <mat-error>E-mail inválido</mat-error>
-        }
+        @if (form.get('email')?.hasError('email')) { <mat-error>E-mail inválido</mat-error> }
       </mat-form-field>
 
       <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || carregando()" data-testid="botao-salvar-minha-conta">
         @if (carregando()) {
-          <mat-spinner diameter="20" style="display:inline-block;margin-right:8px" data-testid="loader-minha-conta"></mat-spinner>
-        }
-        Salvar
+          <mat-spinner diameter="20" data-testid="loader-minha-conta"></mat-spinner>
+        } @else { Salvar alterações }
       </button>
     </form>
   </mat-card-content>

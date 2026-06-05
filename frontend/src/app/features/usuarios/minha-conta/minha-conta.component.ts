@@ -7,8 +7,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatDividerModule } from '@angular/material/divider';
 import { AuthService } from '../../../core/services/auth.service';
 import { UsuarioService } from '../../../core/services/usuario.service';
+import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
+import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
 
 @Component({
   selector: 'app-minha-conta',
@@ -16,7 +20,9 @@ import { UsuarioService } from '../../../core/services/usuario.service';
   imports: [
     CommonModule, ReactiveFormsModule,
     MatCardModule, MatFormFieldModule, MatInputModule,
-    MatButtonModule, MatSnackBarModule, MatProgressSpinnerModule
+    MatButtonModule, MatSnackBarModule, MatProgressSpinnerModule,
+    MatChipsModule, MatDividerModule,
+    PageHeaderComponent, AvatarComponent
   ],
   templateUrl: './minha-conta.component.html',
   styleUrl: './minha-conta.component.scss'
@@ -33,6 +39,8 @@ export class MinhaContaComponent implements OnInit {
   });
 
   readonly carregando = signal(false);
+
+  get usuario() { return this.auth.usuario(); }
 
   ngOnInit(): void {
     const u = this.auth.usuario();

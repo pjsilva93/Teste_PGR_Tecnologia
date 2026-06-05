@@ -1,7 +1,59 @@
-.form {
+.pgr-account-card {
+  max-width: 560px;
+  padding: 0 !important;
+}
+
+.pgr-account__user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+}
+
+.pgr-account__user-info {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-top: 16px;
+  gap: 4px;
 }
+
+.pgr-account__user-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.pgr-account__user-email {
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.pgr-account__form {
+  padding: 20px 24px !important;
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  mat-spinner {
+    display: inline-block;
+    margin-right: 8px;
+  }
+}
+
+.pgr-chip {
+  font-size: 11px !important;
+  font-weight: 500;
+  align-self: flex-start;
+  border: 1px solid var(--mat-sys-outline-variant);
+
+  &.admin {
+    background: rgba(168, 85, 247, 0.18) !important;
+    color: #D8B4FE !important;
+    border-color: rgba(168, 85, 247, 0.45);
+  }
+}
+
 .w-full { width: 100%; }
