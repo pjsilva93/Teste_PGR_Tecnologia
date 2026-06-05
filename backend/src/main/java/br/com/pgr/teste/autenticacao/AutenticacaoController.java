@@ -3,6 +3,7 @@ package br.com.pgr.teste.autenticacao;
 import br.com.pgr.teste.autenticacao.dto.AutenticacaoResposta;
 import br.com.pgr.teste.autenticacao.dto.CadastroRequest;
 import br.com.pgr.teste.autenticacao.dto.LoginRequest;
+import br.com.pgr.teste.comum.excecao.NegocioException;
 import br.com.pgr.teste.seguranca.SegurancaPropriedades;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -66,7 +67,11 @@ public class AutenticacaoController {
     @PostMapping("/atualizar")
     @Operation(summary = "Renova access token usando cookie de refresh")
     public ResponseEntity<AutenticacaoResposta> atualizar(
-            @CookieValue(COOKIE_REFRESH) String refresh, HttpServletRequest http) {
+            @CookieValue(value = COOKIE_REFRESH, required = false) String refresh,
+            HttpServletRequest http) {
+        if (refresh == null || refresh.isBlank()) {
+            throw new NegocioException("Não autenticado", HttpStatus.UNAUTHORIZED);
+        }
         var r =
                 autenticacaoService.atualizar(
                         refresh, http.getHeader("User-Agent"), ipCliente(http));
@@ -93,7 +98,7 @@ public class AutenticacaoController {
                 .httpOnly(true)
                 .secure(props.cookie().secure())
                 .sameSite("Strict")
-                .path("/autenticacao")
+                .path("/")
                 .maxAge(ttl)
                 .build();
     }
