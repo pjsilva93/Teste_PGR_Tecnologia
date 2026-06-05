@@ -1,10 +1,13 @@
 package br.com.pgr.teste.seguranca;
 
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -58,6 +61,14 @@ public class SegurancaConfig {
                                         .anyRequest()
                                         .authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor)))
+                .exceptionHandling(
+                        ex ->
+                                ex.authenticationEntryPoint(
+                                                (req, res, e) ->
+                                                        escreverErro(res, 401, "Não autenticado"))
+                                        .accessDeniedHandler(
+                                                (req, res, e) ->
+                                                        escreverErro(res, 403, "Acesso negado")))
                 .headers(
                         h ->
                                 h.contentSecurityPolicy(
@@ -73,6 +84,14 @@ public class SegurancaConfig {
                                                                         .ReferrerPolicy
                                                                         .STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
                 .build();
+    }
+
+    private static void escreverErro(HttpServletResponse res, int status, String mensagem)
+            throws IOException {
+        res.setStatus(status);
+        res.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        res.setCharacterEncoding("UTF-8");
+        res.getWriter().write("{\"status\":" + status + ",\"mensagem\":\"" + mensagem + "\"}");
     }
 
     @Bean

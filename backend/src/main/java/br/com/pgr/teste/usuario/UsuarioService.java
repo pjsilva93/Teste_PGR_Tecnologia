@@ -42,7 +42,7 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioResposta criar(CriarUsuarioRequest req) {
+    public UsuarioResposta criar(CriarUsuarioRequest req, UUID usuarioAtorId) {
         if (repository.existsByEmailIgnoreCase(req.email())) {
             throw new NegocioException("Email já cadastrado", HttpStatus.CONFLICT);
         }
@@ -53,7 +53,7 @@ public class UsuarioService {
         Usuario salvo = repository.save(u);
         auditoriaService.registrar(
                 AcaoAuditoria.USUARIO_CRIADO,
-                salvo.getId(),
+                usuarioAtorId,
                 "USUARIO",
                 salvo.getId(),
                 true,
@@ -89,11 +89,11 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void deletar(UUID id) {
+    public void deletar(UUID id, UUID usuarioAtorId) {
         Usuario u = encontrarOuFalhar(id);
         repository.delete(u);
         auditoriaService.registrar(
-                AcaoAuditoria.USUARIO_DELETADO, id, "USUARIO", id, true, null, null);
+                AcaoAuditoria.USUARIO_DELETADO, usuarioAtorId, "USUARIO", id, true, null, null);
     }
 
     private Usuario encontrarOuFalhar(UUID id) {
