@@ -1,14 +1,17 @@
-<div class="login-container">
-  <mat-card class="login-card">
-    <mat-card-header>
-      <mat-card-title>PGR Tecnologia</mat-card-title>
-      <mat-card-subtitle>Faça login para continuar</mat-card-subtitle>
-    </mat-card-header>
+<div class="pgr-login">
+  <mat-card class="pgr-login__card">
+    <div class="pgr-login__brand">
+      <app-logo variant="login-card"></app-logo>
+    </div>
+    <mat-divider></mat-divider>
 
-    <mat-card-content>
-      <form [formGroup]="form" (ngSubmit)="entrar()" class="login-form">
+    <mat-card-content class="pgr-login__content">
+      <h1 class="pgr-login__title">Entrar na sua conta</h1>
+      <p class="pgr-login__subtitle">Acesse o painel de gestão</p>
+
+      <form [formGroup]="form" (ngSubmit)="entrar()" class="pgr-login__form">
         @if (erro()) {
-          <p class="erro-msg" data-testid="mensagem-erro-login">{{ erro() }}</p>
+          <p class="pgr-login__error" data-testid="mensagem-erro-login">{{ erro() }}</p>
         }
 
         <mat-form-field appearance="outline" class="w-full">
@@ -34,16 +37,17 @@
           }
         </mat-form-field>
 
-        <button mat-raised-button color="primary" type="submit" class="w-full" [disabled]="form.invalid || carregando()" data-testid="botao-entrar">
+        <button mat-raised-button color="primary" type="submit" class="w-full pgr-login__submit" [disabled]="form.invalid || carregando()" data-testid="botao-entrar">
           @if (carregando()) {
-            <mat-spinner diameter="20" style="display:inline-block;margin-right:8px" data-testid="loader-login"></mat-spinner>
+            <mat-spinner diameter="20" data-testid="loader-login"></mat-spinner>
+          } @else {
+            Entrar
           }
-          Entrar
         </button>
       </form>
     </mat-card-content>
 
-    <mat-card-actions>
+    <mat-card-actions class="pgr-login__actions">
       <p>Não tem conta? <a routerLink="/cadastro" data-testid="link-cadastro">Cadastre-se</a></p>
     </mat-card-actions>
   </mat-card>
