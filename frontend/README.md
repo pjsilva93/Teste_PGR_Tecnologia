@@ -1,59 +1,64 @@
-# Frontend
+# Frontend — PGR Tecnologia
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.14.
+Aplicação Angular 21 do sistema de gestão da PGR Tecnologia. Camada visual customizada sobre Angular Material 21.
 
-## Development server
+## Stack
 
-To start a local development server, run:
+- **Angular 21** (standalone components, signals, control flow)
+- **Angular Material 21** com tema M3 customizado (paleta indigo + ciano, dark-only)
+- **Angular CDK 21** (BreakpointObserver, etc.)
+- **Tipografia:** Inter + JetBrains Mono via Google Fonts CDN
+- **SCSS** para tudo (sem Tailwind, sem PostCSS extras, sem Spartan, sem PrimeNG)
+- **Build:** `@angular/build`
+- **Testes:** Vitest
 
-```bash
-ng serve
+## Customização visual
+
+Toda a aparência vem de:
+
+- `src/styles.scss` — tema Material 3 customizado via `mat.theme()` + `mat.theme-overrides()` + CSS variables custom (`--pgr-*`)
+- `src/index.html` — fontes Inter/JetBrains Mono + Material Icons + favicon SVG
+- `public/favicon.svg` — favicon com gradiente da marca
+- `src/app/shared/ui/` — componentes wrappers sobre Material:
+  - `avatar/` — círculo gradient com iniciais (+ util `gradientFromString` com testes)
+  - `logo/` — mark SVG + wordmark, 3 variantes
+  - `page-header/` — cabeçalho de página padronizado (crumb + título + sub)
+  - `empty-state/` — estado vazio padronizado
+  - `stat-card/` — card de estatística (wrapper sobre `mat-card`)
+  - `action-card/` — card de ação navegável (wrapper sobre `mat-card`)
+
+## Estrutura
+
+```
+src/
+├── app/
+│   ├── core/
+│   │   ├── guards/        # auth.guard.ts
+│   │   ├── interceptors/  # auth.interceptor.ts
+│   │   ├── models/        # *.model.ts
+│   │   └── services/      # auth/usuario/endereco/auditoria/estatisticas
+│   ├── features/          # 9 telas: login, cadastro, shell, dashboard, usuarios, enderecos, auditoria
+│   ├── shared/ui/         # componentes wrappers visuais (avatar, logo, page-header, etc.)
+│   ├── app.config.ts
+│   └── app.routes.ts
+├── environments/
+├── index.html
+├── styles.scss            # tema Material customizado
+└── main.ts
+public/
+└── favicon.svg
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Scripts
 
 ```bash
-ng generate component component-name
+npm start              # ng serve (http://localhost:4200)
+npm run build          # build production
+npm test -- --run      # testes Vitest
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Notas
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **Stack 100% Angular** — `@angular/material` é a única lib de UI. Não usamos Tailwind, Spartan, PrimeNG ou similares.
+- **Dark only** — não há toggle de tema.
+- **Identidade visual** gerada (logo SVG inline + gradiente indigo/ciano) — não depende de assets externos.
