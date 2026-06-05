@@ -58,9 +58,8 @@ public class UsuarioController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Cria novo usuário (ADMIN)")
-    public ResponseEntity<UsuarioResposta> criar(
-            @Valid @RequestBody CriarUsuarioRequest req, @AuthenticationPrincipal Jwt jwt) {
-        UsuarioResposta criado = usuarioService.criar(req, UUID.fromString(jwt.getSubject()));
+    public ResponseEntity<UsuarioResposta> criar(@Valid @RequestBody CriarUsuarioRequest req) {
+        UsuarioResposta criado = usuarioService.criar(req);
         return ResponseEntity.created(URI.create("/usuarios/" + criado.id())).body(criado);
     }
 
@@ -82,8 +81,8 @@ public class UsuarioController {
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Remove usuário (ADMIN)")
-    public ResponseEntity<Void> deletar(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
-        usuarioService.deletar(id, UUID.fromString(jwt.getSubject()));
+    public ResponseEntity<Void> deletar(@PathVariable UUID id) {
+        usuarioService.deletar(id);
         return ResponseEntity.noContent().build();
     }
 }

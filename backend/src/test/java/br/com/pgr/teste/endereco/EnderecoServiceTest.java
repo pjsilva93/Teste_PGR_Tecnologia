@@ -3,12 +3,9 @@ package br.com.pgr.teste.endereco;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.com.pgr.teste.auditoria.AcaoAuditoria;
-import br.com.pgr.teste.auditoria.AuditoriaService;
 import br.com.pgr.teste.comum.excecao.NegocioException;
 import br.com.pgr.teste.endereco.dto.AtualizarEnderecoRequest;
 import br.com.pgr.teste.endereco.dto.CriarEnderecoRequest;
@@ -39,7 +36,6 @@ class EnderecoServiceTest {
     @Mock UsuarioRepository usuarioRepository;
     @Mock ViaCepClient viaCepClient;
     @Mock EnderecoMapper enderecoMapper;
-    @Mock AuditoriaService auditoriaService;
 
     private EnderecoService service;
 
@@ -47,11 +43,7 @@ class EnderecoServiceTest {
     void setup() {
         service =
                 new EnderecoService(
-                        enderecoRepository,
-                        usuarioRepository,
-                        viaCepClient,
-                        enderecoMapper,
-                        auditoriaService);
+                        enderecoRepository, usuarioRepository, viaCepClient, enderecoMapper);
     }
 
     @Test
@@ -120,15 +112,6 @@ class EnderecoServiceTest {
 
         assertThat(resultado.cep()).isEqualTo("01001000");
         verify(enderecoRepository).save(any(Endereco.class));
-        verify(auditoriaService)
-                .registrar(
-                        eq(AcaoAuditoria.ENDERECO_CRIADO),
-                        eq(usuarioId),
-                        eq("ENDERECO"),
-                        any(),
-                        eq(true),
-                        any(),
-                        any());
     }
 
     @Test
@@ -147,7 +130,7 @@ class EnderecoServiceTest {
     }
 
     @Test
-    void deletar_enderecoExiste_removEAudita() {
+    void deletar_enderecoExiste_remove() {
         UUID id = UUID.randomUUID();
         UUID usuarioId = UUID.randomUUID();
         Endereco endereco = criarEndereco(criarUsuario(usuarioId));
@@ -158,15 +141,6 @@ class EnderecoServiceTest {
         service.deletar(id, usuarioId);
 
         verify(enderecoRepository).delete(endereco);
-        verify(auditoriaService)
-                .registrar(
-                        eq(AcaoAuditoria.ENDERECO_DELETADO),
-                        eq(usuarioId),
-                        eq("ENDERECO"),
-                        eq(id),
-                        eq(true),
-                        any(),
-                        any());
     }
 
     @Test
@@ -185,15 +159,6 @@ class EnderecoServiceTest {
         service.atualizar(id, usuarioId, req);
 
         verify(enderecoMapper).atualizarEntidade(endereco, req);
-        verify(auditoriaService)
-                .registrar(
-                        eq(AcaoAuditoria.ENDERECO_ATUALIZADO),
-                        eq(usuarioId),
-                        eq("ENDERECO"),
-                        eq(id),
-                        eq(true),
-                        any(),
-                        any());
     }
 
     private Usuario criarUsuario(UUID id) {

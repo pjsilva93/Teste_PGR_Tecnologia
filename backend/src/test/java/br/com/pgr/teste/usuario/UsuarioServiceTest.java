@@ -6,8 +6,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.com.pgr.teste.auditoria.AcaoAuditoria;
-import br.com.pgr.teste.auditoria.AuditoriaService;
 import br.com.pgr.teste.comum.excecao.NegocioException;
 import br.com.pgr.teste.usuario.dto.AtualizarUsuarioRequest;
 import br.com.pgr.teste.usuario.dto.CriarUsuarioRequest;
@@ -29,13 +27,12 @@ class UsuarioServiceTest {
     @Mock UsuarioRepository repository;
     @Mock UsuarioMapper mapper;
     @Mock PasswordEncoder passwordEncoder;
-    @Mock AuditoriaService auditoriaService;
 
     private UsuarioService service;
 
     @BeforeEach
     void setup() {
-        service = new UsuarioService(repository, mapper, passwordEncoder, auditoriaService);
+        service = new UsuarioService(repository, mapper, passwordEncoder);
     }
 
     @Test
@@ -72,8 +69,7 @@ class UsuarioServiceTest {
                         () ->
                                 service.criar(
                                         new CriarUsuarioRequest(
-                                                "Dup", "dup@pgr.com.br", "Senha@123", null),
-                                        UUID.randomUUID()))
+                                                "Dup", "dup@pgr.com.br", "Senha@123", null)))
                 .isInstanceOf(NegocioException.class)
                 .satisfies(
                         e ->
@@ -84,7 +80,6 @@ class UsuarioServiceTest {
     @Test
     void criar_emailNovo_salvaERetorna() {
         UUID id = UUID.randomUUID();
-        UUID atorId = UUID.randomUUID();
         Usuario entidade = criarUsuario(null, "Novo", "novo@pgr.com.br");
         Usuario salvo = criarUsuario(id, "Novo", "novo@pgr.com.br");
         UsuarioResposta resposta = criarResposta(id, "Novo");
@@ -97,12 +92,9 @@ class UsuarioServiceTest {
 
         UsuarioResposta resultado =
                 service.criar(
-                        new CriarUsuarioRequest("Novo", "novo@pgr.com.br", "Senha@123", null),
-                        atorId);
+                        new CriarUsuarioRequest("Novo", "novo@pgr.com.br", "Senha@123", null));
 
         assertThat(resultado.nome()).isEqualTo("Novo");
-        verify(auditoriaService)
-                .registrar(AcaoAuditoria.USUARIO_CRIADO, atorId, "USUARIO", id, true, null, null);
     }
 
     @Test
@@ -126,15 +118,12 @@ class UsuarioServiceTest {
     @Test
     void deletar_usuarioExiste_remove() {
         UUID id = UUID.randomUUID();
-        UUID atorId = UUID.randomUUID();
         Usuario usuario = criarUsuario(id, "Ana", "ana@pgr.com.br");
         when(repository.findById(id)).thenReturn(Optional.of(usuario));
 
-        service.deletar(id, atorId);
+        service.deletar(id);
 
         verify(repository).delete(usuario);
-        verify(auditoriaService)
-                .registrar(AcaoAuditoria.USUARIO_DELETADO, atorId, "USUARIO", id, true, null, null);
     }
 
     private Usuario criarUsuario(UUID id, String nome, String email) {

@@ -20,8 +20,6 @@ app:
     refresh-token-ttl: P7D
     issuer: teste-pgr
     audience: teste-pgr-web
-  auditoria:
-    hash-secret: ${AUDIT_HASH_SECRET}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
   cookie:

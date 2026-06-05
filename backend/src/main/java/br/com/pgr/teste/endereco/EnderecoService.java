@@ -1,7 +1,5 @@
 package br.com.pgr.teste.endereco;
 
-import br.com.pgr.teste.auditoria.AcaoAuditoria;
-import br.com.pgr.teste.auditoria.AuditoriaService;
 import br.com.pgr.teste.comum.excecao.NegocioException;
 import br.com.pgr.teste.endereco.dto.AtualizarEnderecoRequest;
 import br.com.pgr.teste.endereco.dto.CriarEnderecoRequest;
@@ -24,19 +22,16 @@ public class EnderecoService {
     private final UsuarioRepository usuarioRepository;
     private final ViaCepClient viaCepClient;
     private final EnderecoMapper enderecoMapper;
-    private final AuditoriaService auditoriaService;
 
     public EnderecoService(
             EnderecoRepository enderecoRepository,
             UsuarioRepository usuarioRepository,
             ViaCepClient viaCepClient,
-            EnderecoMapper enderecoMapper,
-            AuditoriaService auditoriaService) {
+            EnderecoMapper enderecoMapper) {
         this.enderecoRepository = enderecoRepository;
         this.usuarioRepository = usuarioRepository;
         this.viaCepClient = viaCepClient;
         this.enderecoMapper = enderecoMapper;
-        this.auditoriaService = auditoriaService;
     }
 
     public Page<EnderecoResposta> listarDoUsuario(UUID usuarioId, Pageable pageable) {
@@ -75,8 +70,6 @@ public class EnderecoService {
                         : null);
 
         enderecoRepository.save(e);
-        auditoriaService.registrar(
-                AcaoAuditoria.ENDERECO_CRIADO, usuarioId, "ENDERECO", e.getId(), true, null, null);
         return enderecoMapper.paraResposta(e);
     }
 
@@ -94,8 +87,6 @@ public class EnderecoService {
         }
         enderecoMapper.atualizarEntidade(e, req);
         Endereco salvo = enderecoRepository.save(e);
-        auditoriaService.registrar(
-                AcaoAuditoria.ENDERECO_ATUALIZADO, usuarioId, "ENDERECO", id, true, null, null);
         return enderecoMapper.paraResposta(salvo);
     }
 
@@ -103,8 +94,6 @@ public class EnderecoService {
     public void deletar(UUID id, UUID usuarioId) {
         Endereco e = encontrarOuFalhar(id, usuarioId);
         enderecoRepository.delete(e);
-        auditoriaService.registrar(
-                AcaoAuditoria.ENDERECO_DELETADO, usuarioId, "ENDERECO", id, true, null, null);
     }
 
     private Endereco encontrarOuFalhar(UUID id, UUID usuarioId) {

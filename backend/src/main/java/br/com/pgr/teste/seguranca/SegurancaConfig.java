@@ -56,8 +56,6 @@ public class SegurancaConfig {
                                                 "/v3/api-docs/**",
                                                 "/swagger-ui.html")
                                         .permitAll()
-                                        .requestMatchers("/auditoria/**")
-                                        .hasRole("ADMIN")
                                         .anyRequest()
                                         .authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor)))

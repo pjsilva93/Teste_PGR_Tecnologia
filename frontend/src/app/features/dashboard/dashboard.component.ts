@@ -24,7 +24,6 @@ import { ActionCardComponent } from '../../shared/ui/action-card/action-card.com
     <section class="stats-grid">
       <app-stat-card label="Usuários ativos" [valor]="stats()?.usuariosAtivos ?? '—'" [loading]="carregando()" delta="↑ últimos 7 dias"></app-stat-card>
       <app-stat-card label="Endereços cadastrados" [valor]="stats()?.enderecosCadastrados ?? '—'" [loading]="carregando()" delta="↑ últimos 7 dias"></app-stat-card>
-      <app-stat-card label="Eventos auditoria (24h)" [valor]="stats()?.eventosAuditoria24h ?? '—'" [loading]="carregando()" delta="→ estável" deltaColor="var(--mat-sys-on-surface-variant)"></app-stat-card>
     </section>
 
     <section class="actions-grid" data-testid="cards-dashboard">
@@ -42,11 +41,6 @@ import { ActionCardComponent } from '../../shared/ui/action-card/action-card.com
         <div data-testid="card-usuarios">
           <app-action-card titulo="Gerenciar usuários" descricao="Cadastre, edite, atribua papéis" link="/app/usuarios">
             <mat-icon slot="icon">group</mat-icon>
-          </app-action-card>
-        </div>
-        <div data-testid="card-auditoria">
-          <app-action-card titulo="Auditoria" descricao="Veja todos os eventos do sistema" link="/app/auditoria">
-            <mat-icon slot="icon">history</mat-icon>
           </app-action-card>
         </div>
       }

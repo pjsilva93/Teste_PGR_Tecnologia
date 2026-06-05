@@ -8,8 +8,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.com.pgr.teste.auditoria.AcaoAuditoria;
-import br.com.pgr.teste.auditoria.AuditoriaService;
 import br.com.pgr.teste.autenticacao.dto.CadastroRequest;
 import br.com.pgr.teste.autenticacao.dto.LoginRequest;
 import br.com.pgr.teste.comum.excecao.NegocioException;
@@ -38,7 +36,6 @@ class AutenticacaoServiceTest {
     @Mock PasswordEncoder passwordEncoder;
     @Mock JwtService jwtService;
     @Mock TokenAtualizacaoService tokenAtualizacaoService;
-    @Mock AuditoriaService auditoriaService;
 
     private AutenticacaoService service;
 
@@ -46,11 +43,7 @@ class AutenticacaoServiceTest {
     void setup() {
         service =
                 new AutenticacaoService(
-                        usuarioRepository,
-                        passwordEncoder,
-                        jwtService,
-                        tokenAtualizacaoService,
-                        auditoriaService);
+                        usuarioRepository, passwordEncoder, jwtService, tokenAtualizacaoService);
         when(jwtService.emitirAccessToken(any())).thenReturn("access-token");
         when(jwtService.getAccessTtl()).thenReturn(Duration.ofMinutes(15));
     }
@@ -149,8 +142,6 @@ class AutenticacaoServiceTest {
                         "127.0.0.1");
 
         assertThat(resultado.accessToken()).isNotBlank();
-        verify(auditoriaService)
-                .registrar(eq(AcaoAuditoria.CADASTRO), any(), any(), any(), eq(true), any(), any());
     }
 
     private Usuario criarUsuario() {

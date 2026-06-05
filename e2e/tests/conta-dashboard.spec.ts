@@ -18,7 +18,6 @@ test('dashboard admin exibe atalhos administrativos', async ({ paginaAdmin }) =>
   // CT-011
   await expect(paginaAdmin.getByTestId('titulo-dashboard')).toBeVisible();
   await expect(paginaAdmin.getByTestId('card-usuarios')).toBeVisible();
-  await expect(paginaAdmin.getByTestId('card-auditoria')).toBeVisible();
 });
 
 test('sessao e restaurada por refresh no boot', async ({ paginaUsuario }) => {

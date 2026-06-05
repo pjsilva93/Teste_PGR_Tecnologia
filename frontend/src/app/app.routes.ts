@@ -35,11 +35,6 @@ export const routes: Routes = [
         path: 'usuarios',
         canActivate: [adminGuard],
         loadComponent: () => import('./features/usuarios/lista/usuarios-lista.component').then(m => m.UsuariosListaComponent)
-      },
-      {
-        path: 'auditoria',
-        canActivate: [adminGuard],
-        loadComponent: () => import('./features/auditoria/auditoria.component').then(m => m.AuditoriaComponent)
       }
     ]
   },

@@ -18,7 +18,6 @@ test('login admin redireciona para o dashboard', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/app\/dashboard$/);
   await expect(page.getByTestId('menu-usuarios')).toBeVisible();
-  await expect(page.getByTestId('menu-auditoria')).toBeVisible();
 });
 
 test('login de usuario comum oculta menus administrativos', async ({ page, apiAdmin }) => {

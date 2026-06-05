@@ -1,7 +1,5 @@
 package br.com.pgr.teste.usuario;
 
-import br.com.pgr.teste.auditoria.AcaoAuditoria;
-import br.com.pgr.teste.auditoria.AuditoriaService;
 import br.com.pgr.teste.comum.excecao.NegocioException;
 import br.com.pgr.teste.usuario.dto.AtualizarUsuarioRequest;
 import br.com.pgr.teste.usuario.dto.CriarUsuarioRequest;
@@ -20,17 +18,12 @@ public class UsuarioService {
     private final UsuarioRepository repository;
     private final UsuarioMapper mapper;
     private final PasswordEncoder passwordEncoder;
-    private final AuditoriaService auditoriaService;
 
     public UsuarioService(
-            UsuarioRepository repository,
-            UsuarioMapper mapper,
-            PasswordEncoder passwordEncoder,
-            AuditoriaService auditoriaService) {
+            UsuarioRepository repository, UsuarioMapper mapper, PasswordEncoder passwordEncoder) {
         this.repository = repository;
         this.mapper = mapper;
         this.passwordEncoder = passwordEncoder;
-        this.auditoriaService = auditoriaService;
     }
 
     public Page<UsuarioResposta> listar(Pageable pageable) {
@@ -42,7 +35,7 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioResposta criar(CriarUsuarioRequest req, UUID usuarioAtorId) {
+    public UsuarioResposta criar(CriarUsuarioRequest req) {
         if (repository.existsByEmailIgnoreCase(req.email())) {
             throw new NegocioException("Email já cadastrado", HttpStatus.CONFLICT);
         }
@@ -51,14 +44,6 @@ public class UsuarioService {
         if (req.papel() != null) u.setPapel(req.papel());
         else u.setPapel(Papel.USER);
         Usuario salvo = repository.save(u);
-        auditoriaService.registrar(
-                AcaoAuditoria.USUARIO_CRIADO,
-                usuarioAtorId,
-                "USUARIO",
-                salvo.getId(),
-                true,
-                null,
-                null);
         return mapper.paraResposta(salvo);
     }
 
@@ -72,14 +57,6 @@ public class UsuarioService {
         }
         mapper.atualizarEntidade(u, req);
         Usuario salvo = repository.save(u);
-        auditoriaService.registrar(
-                AcaoAuditoria.USUARIO_ATUALIZADO,
-                usuarioId,
-                "USUARIO",
-                usuarioId,
-                true,
-                null,
-                null);
         return mapper.paraResposta(salvo);
     }
 
@@ -89,11 +66,9 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void deletar(UUID id, UUID usuarioAtorId) {
+    public void deletar(UUID id) {
         Usuario u = encontrarOuFalhar(id);
         repository.delete(u);
-        auditoriaService.registrar(
-                AcaoAuditoria.USUARIO_DELETADO, usuarioAtorId, "USUARIO", id, true, null, null);
     }
 
     private Usuario encontrarOuFalhar(UUID id) {

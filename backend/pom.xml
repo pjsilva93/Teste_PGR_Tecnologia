@@ -14,7 +14,7 @@
     <artifactId>teste</artifactId>
     <version>0.1.0</version>
     <name>Teste PGR Tecnologia</name>
-    <description>Teste técnico — CRUD de usuários/endereços com JWT e auditoria</description>
+    <description>Teste técnico — CRUD de usuários e endereços com JWT</description>
 
     <properties>
         <java.version>21</java.version>

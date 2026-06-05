@@ -7,7 +7,6 @@ import { Pagina } from '../models/pagina.model';
 export interface Estatisticas {
   usuariosAtivos: number;
   enderecosCadastrados: number;
-  eventosAuditoria24h: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -26,15 +25,10 @@ export class EstatisticasService {
       map(r => r.totalElementos ?? 0),
       catchError(() => of(0))
     );
-    const auditoria$ = this.http.get<Pagina<any>>(`${this.api}/auditoria`, { params }).pipe(
-      map(r => r.totalElementos ?? 0),
-      catchError(() => of(0))
-    );
 
     return forkJoin({
       usuariosAtivos: usuarios$,
-      enderecosCadastrados: enderecos$,
-      eventosAuditoria24h: auditoria$
+      enderecosCadastrados: enderecos$
     });
   }
 }
