@@ -1,59 +1,106 @@
 # Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.14.
+Frontend da aplicação PGR Tecnologia, construído com [Angular 21](https://angular.dev) + [Tailwind CSS v4](https://tailwindcss.com) + [Spartan/ng](https://www.spartan.dev).
 
-## Development server
+## Stack de Tecnologia
 
-To start a local development server, run:
+### Framework & Styling
+- **Angular 21**: Framework principal para construção da aplicação
+- **Tailwind CSS v4**: Utilitários de CSS para estilização responsiva
+- **Spartan/ng**: Componentes headless acessíveis (`@spartan-ng/brain` + componentes helm em `src/app/shared/spartan/`)
+
+### Tipografia
+- **Inter**: Fonte sans-serif padrão (Google Fonts CDN)
+- **JetBrains Mono**: Fonte monospace para código (Google Fonts CDN)
+- Links de fontes configurados em `src/index.html`
+
+### Design
+- **Tema Dark-only**: Aplicação utiliza exclusivamente tema escuro
+- **Tokens CSS**: Definidos em `src/styles.css`
+
+### Ícones
+- **SVG inline**: Ícones em estilo Lucide (MIT) localizados em `src/app/shared/icons/`
+
+### Componentes Compartilhados
+Componentes UI reutilizáveis localizados em `src/app/shared/ui/`:
+- `avatar`: Avatar com suporte a imagens e iniciais
+- `logo`: Logo da aplicação
+- `page-header`: Cabeçalho de página com título e descrição
+- `empty-state`: Estado vazio para listas e conteúdo
+- `search-toolbar`: Barra de busca reutilizável
+- `pagination`: Componente de paginação
+- `stat-card`: Card para exibição de estatísticas
+- `action-card`: Card com ações configuráveis
+
+## Desenvolvimento
+
+### Servidor de desenvolvimento
+
+Para iniciar um servidor local de desenvolvimento, execute:
 
 ```bash
-ng serve
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Abra o navegador e navegue até `http://localhost:4200/`. A aplicação recarregará automaticamente quando você modificar arquivos.
 
-## Code scaffolding
+### Geração de componentes
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Use o Angular CLI para gerar novos componentes:
 
 ```bash
-ng generate component component-name
+ng generate component nome-do-componente
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Para uma lista completa de schematics disponíveis (components, directives, pipes), execute:
 
 ```bash
 ng generate --help
 ```
 
-## Building
+## Build
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Para fazer build da aplicação, execute:
 
 ```bash
-ng test
+npm run build
 ```
 
-## Running end-to-end tests
+Os artefatos de build serão armazenados no diretório `dist/`. O build de produção otimiza a aplicação para performance e velocidade.
 
-For end-to-end (e2e) testing, run:
+## Testes
+
+### Testes unitários
+
+Execute testes unitários com [Vitest](https://vitest.dev/):
 
 ```bash
-ng e2e
+npm test
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+### Testes end-to-end
 
-## Additional Resources
+Para testes de ponta a ponta (e2e), configure o executor de sua escolha (Cypress, Playwright, etc).
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Estrutura do Projeto
+
+```
+src/
+├── app/
+│   ├── shared/
+│   │   ├── spartan/        # Componentes Spartan/ng (brain + helm)
+│   │   ├── icons/          # SVG inline (estilo Lucide)
+│   │   ├── ui/             # Componentes compartilhados
+│   │   └── ...
+│   ├── pages/              # Página raiz e componentes de página
+│   └── ...
+├── styles.css              # Tokens CSS e configuração Tailwind
+└── index.html              # Links de Google Fonts
+```
+
+## Recursos Adicionais
+
+- [Documentação Angular](https://angular.dev)
+- [Documentação Tailwind CSS](https://tailwindcss.com/docs)
+- [Documentação Spartan/ng](https://www.spartan.dev)
+- [Lucide Icons](https://lucide.dev)
