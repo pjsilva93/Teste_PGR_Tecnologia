@@ -1,52 +1,44 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTableModule } from '@angular/material/table';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatCardModule } from '@angular/material/card';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatIconModule } from '@angular/material/icon';
 import { AuditoriaService } from '../../core/services/auditoria.service';
 import { AuditoriaResposta } from '../../core/models/auditoria.model';
+import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
+import { PaginationComponent } from '../../shared/ui/pagination/pagination.component';
 
 @Component({
   selector: 'app-auditoria',
   standalone: true,
-  imports: [
-    CommonModule, MatTableModule, MatPaginatorModule,
-    MatCardModule, MatProgressSpinnerModule, MatIconModule
-  ],
-  templateUrl: './auditoria.component.html',
-  styleUrl: './auditoria.component.scss'
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, PageHeaderComponent, PaginationComponent],
+  templateUrl: './auditoria.component.html'
 })
 export class AuditoriaComponent implements OnInit {
-  private readonly auditoriaService = inject(AuditoriaService);
+  private readonly service = inject(AuditoriaService);
 
-  readonly colunas = ['acaoAuditoria', 'entidade', 'sucesso', 'criadoEm'];
   readonly registros = signal<AuditoriaResposta[]>([]);
+  readonly carregando = signal(true);
+  readonly page = signal(0);
+  readonly tamanho = 20;
   readonly total = signal(0);
-  readonly carregando = signal(false);
-  pagina = 0;
-  tamanho = 20;
 
-  ngOnInit(): void {
+  ngOnInit() {
     this.carregar();
   }
 
-  carregar(): void {
+  carregar() {
     this.carregando.set(true);
-    this.auditoriaService.listar(this.pagina, this.tamanho).subscribe({
-      next: page => {
-        this.registros.set(page.conteudo);
-        this.total.set(page.totalElementos);
+    this.service.listar(this.page(), this.tamanho).subscribe({
+      next: (resp) => {
+        this.registros.set(resp.conteudo ?? []);
+        this.total.set(resp.totalElementos ?? 0);
         this.carregando.set(false);
       },
       error: () => this.carregando.set(false)
     });
   }
 
-  mudarPagina(ev: PageEvent): void {
-    this.pagina = ev.pageIndex;
-    this.tamanho = ev.pageSize;
+  mudarPagina(n: number) {
+    this.page.set(n);
     this.carregar();
   }
 }
