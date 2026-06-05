@@ -19,7 +19,6 @@ public class LimiteTaxaConfig {
     List<Limite> limitesTaxa() {
         return List.of(
                 new Limite("/autenticacao/login", 5, Duration.ofMinutes(1)),
-                new Limite("/autenticacao/cadastro", 3, Duration.ofMinutes(1)),
                 new Limite("/autenticacao/atualizar", 60, Duration.ofMinutes(1)),
                 new Limite("/cep/", 30, Duration.ofMinutes(1)));
     }

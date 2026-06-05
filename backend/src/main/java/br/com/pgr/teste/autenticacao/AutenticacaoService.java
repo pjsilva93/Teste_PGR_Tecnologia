@@ -1,10 +1,8 @@
 package br.com.pgr.teste.autenticacao;
 
-import br.com.pgr.teste.autenticacao.dto.CadastroRequest;
 import br.com.pgr.teste.autenticacao.dto.LoginRequest;
 import br.com.pgr.teste.comum.excecao.NegocioException;
 import br.com.pgr.teste.seguranca.JwtService;
-import br.com.pgr.teste.usuario.Papel;
 import br.com.pgr.teste.usuario.Usuario;
 import br.com.pgr.teste.usuario.UsuarioRepository;
 import java.util.Optional;
@@ -49,20 +47,6 @@ public class AutenticacaoService {
             throw new NegocioException("Credenciais inválidas", HttpStatus.UNAUTHORIZED);
         }
         return emitirTokens(usuario, userAgent, ip);
-    }
-
-    @Transactional
-    public ResultadoAutenticacao cadastrar(CadastroRequest req, String userAgent, String ip) {
-        if (usuarioRepository.existsByEmailIgnoreCase(req.email())) {
-            throw new NegocioException("Email já cadastrado", HttpStatus.CONFLICT);
-        }
-        Usuario u = new Usuario();
-        u.setNome(req.nome());
-        u.setEmail(req.email().toLowerCase());
-        u.setSenhaHash(passwordEncoder.encode(req.senha()));
-        u.setPapel(Papel.USER);
-        usuarioRepository.save(u);
-        return emitirTokens(u, userAgent, ip);
     }
 
     @Transactional

@@ -2,7 +2,7 @@ import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
-import { LoginRequest, CadastroRequest, TokenResposta, UsuarioLogado } from '../models/auth.model';
+import { LoginRequest, TokenResposta, UsuarioLogado } from '../models/auth.model';
 import { Observable, tap, catchError, throwError } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -21,12 +21,6 @@ export class AuthService {
 
   login(req: LoginRequest): Observable<TokenResposta> {
     return this.http.post<TokenResposta>(`${this.api}/autenticacao/login`, req, { withCredentials: true }).pipe(
-      tap(resp => this.setSession(resp))
-    );
-  }
-
-  cadastrar(req: CadastroRequest): Observable<TokenResposta> {
-    return this.http.post<TokenResposta>(`${this.api}/autenticacao/cadastro`, req, { withCredentials: true }).pipe(
       tap(resp => this.setSession(resp))
     );
   }

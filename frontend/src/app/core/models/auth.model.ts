@@ -3,12 +3,6 @@ export interface LoginRequest {
   senha: string;
 }
 
-export interface CadastroRequest {
-  nome: string;
-  email: string;
-  senha: string;
-}
-
 export interface TokenResposta {
   accessToken: string;
   refreshBruto: string;

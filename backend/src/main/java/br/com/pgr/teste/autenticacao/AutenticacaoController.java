@@ -1,7 +1,6 @@
 package br.com.pgr.teste.autenticacao;
 
 import br.com.pgr.teste.autenticacao.dto.AutenticacaoResposta;
-import br.com.pgr.teste.autenticacao.dto.CadastroRequest;
 import br.com.pgr.teste.autenticacao.dto.LoginRequest;
 import br.com.pgr.teste.comum.excecao.NegocioException;
 import br.com.pgr.teste.seguranca.SegurancaPropriedades;
@@ -22,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/autenticacao")
-@Tag(name = "Autenticação", description = "Operações de login, cadastro e refresh de token")
+@Tag(name = "Autenticação", description = "Operações de login, refresh e logout")
 public class AutenticacaoController {
 
     private static final String COOKIE_REFRESH = "token_atualizacao";
@@ -44,19 +43,6 @@ public class AutenticacaoController {
             @Valid @RequestBody LoginRequest req, HttpServletRequest http) {
         var r = autenticacaoService.login(req, http.getHeader("User-Agent"), ipCliente(http));
         return ResponseEntity.ok()
-                .header(
-                        HttpHeaders.SET_COOKIE,
-                        criarCookieRefresh(r.refreshBruto(), props.jwt().refreshTokenTtl())
-                                .toString())
-                .body(new AutenticacaoResposta(r.accessToken(), "Bearer", r.expiraEm()));
-    }
-
-    @PostMapping("/cadastro")
-    @Operation(summary = "Cadastra novo usuário")
-    public ResponseEntity<AutenticacaoResposta> cadastrar(
-            @Valid @RequestBody CadastroRequest req, HttpServletRequest http) {
-        var r = autenticacaoService.cadastrar(req, http.getHeader("User-Agent"), ipCliente(http));
-        return ResponseEntity.status(HttpStatus.CREATED)
                 .header(
                         HttpHeaders.SET_COOKIE,
                         criarCookieRefresh(r.refreshBruto(), props.jwt().refreshTokenTtl())

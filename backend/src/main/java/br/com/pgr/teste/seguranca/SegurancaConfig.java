@@ -46,7 +46,6 @@ public class SegurancaConfig {
                         auth ->
                                 auth.requestMatchers(
                                                 "/autenticacao/login",
-                                                "/autenticacao/cadastro",
                                                 "/autenticacao/atualizar")
                                         .permitAll()
                                         .requestMatchers("/actuator/health", "/actuator/info")

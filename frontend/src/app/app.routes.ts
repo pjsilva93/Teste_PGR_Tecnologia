@@ -9,11 +9,6 @@ export const routes: Routes = [
     canActivate: [publicGuard]
   },
   {
-    path: 'cadastro',
-    loadComponent: () => import('./features/autenticacao/cadastro/cadastro.component').then(m => m.CadastroComponent),
-    canActivate: [publicGuard]
-  },
-  {
     path: 'app',
     loadComponent: () => import('./features/shell/shell.component').then(m => m.ShellComponent),
     canActivate: [authGuard],

@@ -8,7 +8,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.com.pgr.teste.autenticacao.dto.CadastroRequest;
 import br.com.pgr.teste.autenticacao.dto.LoginRequest;
 import br.com.pgr.teste.comum.excecao.NegocioException;
 import br.com.pgr.teste.seguranca.JwtService;
@@ -105,43 +104,6 @@ class AutenticacaoServiceTest {
                         e ->
                                 assertThat(((NegocioException) e).getStatus())
                                         .isEqualTo(HttpStatus.UNAUTHORIZED));
-    }
-
-    @Test
-    void cadastrar_emailDuplicado_retorna409() {
-        when(usuarioRepository.existsByEmailIgnoreCase("dup@pgr.com.br")).thenReturn(true);
-
-        assertThatThrownBy(
-                        () ->
-                                service.cadastrar(
-                                        new CadastroRequest("Dup", "dup@pgr.com.br", "Senha@123"),
-                                        "agent",
-                                        "127.0.0.1"))
-                .isInstanceOf(NegocioException.class)
-                .satisfies(
-                        e ->
-                                assertThat(((NegocioException) e).getStatus())
-                                        .isEqualTo(HttpStatus.CONFLICT));
-    }
-
-    @Test
-    void cadastrar_sucesso_salvaPapelUser() {
-        when(usuarioRepository.existsByEmailIgnoreCase(anyString())).thenReturn(false);
-        when(passwordEncoder.encode(anyString())).thenReturn("hash");
-        Usuario salvo = criarUsuario();
-        when(usuarioRepository.save(any())).thenReturn(salvo);
-        TokenAtualizacao ta = new TokenAtualizacao();
-        ta.setUsuario(salvo);
-        when(tokenAtualizacaoService.emitir(any(), any(), any()))
-                .thenReturn(new TokenAtualizacaoService.TokenEmitido("refresh", ta));
-
-        var resultado =
-                service.cadastrar(
-                        new CadastroRequest("Novo", "novo@pgr.com.br", "Senha@123"),
-                        "agent",
-                        "127.0.0.1");
-
-        assertThat(resultado.accessToken()).isNotBlank();
     }
 
     private Usuario criarUsuario() {

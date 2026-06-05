@@ -2,7 +2,7 @@ import { request } from '@playwright/test';
 import { test, expect } from '../fixtures/e2e';
 import { ADMIN_EMAIL, API_URL, ipTeste, obterSenhaAdminValida } from '../helpers/api';
 import { limparMassaE2E } from '../helpers/limpeza';
-import { criarUsuario, emailUnico, SENHA_PADRAO } from '../helpers/massa';
+import { criarUsuario } from '../helpers/massa';
 
 test.afterAll(async () => {
   await limparMassaE2E();
@@ -84,57 +84,8 @@ test('formulario de login bloqueia envio invalido', async ({ page }) => {
   await expect(page.getByTestId('botao-entrar')).toBeDisabled();
 });
 
-test('cadastro cria usuario e autentica automaticamente', async ({ page }) => {
-  // CT-006
-  await page.goto('/cadastro');
-  await page.getByTestId('campo-nome-cadastro').fill('Usuario Cadastro');
-  await page.getByTestId('campo-email-cadastro').fill(emailUnico());
-  await page.getByTestId('campo-senha-cadastro').fill(SENHA_PADRAO);
-  await page.getByTestId('botao-cadastrar').click();
-
-  await expect(page).toHaveURL(/\/app\/dashboard$/);
-  await expect(page.getByTestId('titulo-dashboard')).toContainText('Usuario Cadastro');
-});
-
-test('cadastro com email duplicado mostra conflito', async ({ page, apiAdmin }) => {
-  // CT-007
-  const usuario = await criarUsuario(apiAdmin);
-
-  await page.goto('/cadastro');
-  await page.getByTestId('campo-nome-cadastro').fill('Usuario Duplicado');
-  await page.getByTestId('campo-email-cadastro').fill(usuario.email);
-  await page.getByTestId('campo-senha-cadastro').fill(SENHA_PADRAO);
-  await page.getByTestId('botao-cadastrar').click();
-
-  await expect(page.getByTestId('mensagem-erro-cadastro')).toContainText(/email|cadastrado|conflito/i);
-  await expect(page).toHaveURL(/\/cadastro$/);
-});
-
-test('cadastro invalido exibe validacoes inline', async ({ page }) => {
-  // CT-008
-  await page.goto('/cadastro');
-  await page.getByTestId('campo-nome-cadastro').fill('A');
-  await page.getByTestId('campo-email-cadastro').fill('email-invalido');
-  await page.getByTestId('campo-senha-cadastro').fill('abc');
-  await page.getByTestId('campo-senha-cadastro').blur();
-
-  await expect(page.getByText('Mínimo 2 caracteres')).toBeVisible();
-  await expect(page.getByText('E-mail inválido')).toBeVisible();
-  await expect(page.getByText(/Mínimo 8 caracteres|Precisa de/)).toBeVisible();
-  await expect(page.getByTestId('botao-cadastrar')).toBeDisabled();
-});
-
-test('cadastro valido apresenta feedback de processamento e conclui fluxo', async ({ page }) => {
-  // CT-009
-  await page.goto('/cadastro');
-  await page.getByTestId('campo-nome-cadastro').fill('Usuario Feedback');
-  await page.getByTestId('campo-email-cadastro').fill(emailUnico());
-  await page.getByTestId('campo-senha-cadastro').fill(SENHA_PADRAO);
-
-  const respostaPromise = page.waitForResponse(resp => resp.url().endsWith('/autenticacao/cadastro'));
-  await page.getByTestId('botao-cadastrar').click();
-  const resposta = await respostaPromise;
-
-  expect(resposta.status()).toBe(201);
-  await expect(page).toHaveURL(/\/app\/dashboard$/);
+test('tela de login nao expoe link de cadastro publico', async ({ page }) => {
+  // CT-006 (substituicao): cadastro publico foi removido; admin cadastra via /app/usuarios
+  await page.goto('/login');
+  await expect(page.getByTestId('link-cadastro')).toHaveCount(0);
 });
