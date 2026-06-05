@@ -1,39 +1,123 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 
+// ============================================================================
+// TEMA MATERIAL 3 CUSTOMIZADO — dark, indigo + cyan, Inter
+// ============================================================================
 html {
+  color-scheme: dark;
+
+  @include mat.theme((
+    color: (
+      primary: mat.$violet-palette,
+      tertiary: mat.$cyan-palette,
+      theme-type: dark,
+    ),
+    typography: Inter,
+    density: 0,
+  ), $overrides: (
+    // Cores principais (indigo)
+    primary: #6366F1,
+    on-primary: #FFFFFF,
+    primary-container: #312E81,
+    on-primary-container: #C7D2FE,
+    inverse-primary: #818CF8,
+
+    // Cores secondary (variante indigo mais clara)
+    secondary: #818CF8,
+    on-secondary: #1E1B4B,
+    secondary-container: #1E1B4B,
+    on-secondary-container: #C7D2FE,
+
+    // Tertiary (cyan)
+    tertiary: #22D3EE,
+    on-tertiary: #083344,
+    tertiary-container: #164E63,
+    on-tertiary-container: #67E8F9,
+
+    // Superfícies dark customizadas
+    surface: #181B23,
+    surface-dim: #0F1117,
+    surface-bright: #1F232D,
+    surface-container-lowest: #0F1117,
+    surface-container-low: #15171F,
+    surface-container: #181B23,
+    surface-container-high: #1F232D,
+    surface-container-highest: #2A2F3A,
+    on-surface: #E4E6EA,
+    on-surface-variant: #9BA0AA,
+    outline: #2A2F3A,
+    outline-variant: #1F232D,
+
+    // Background
+    background: #0F1117,
+    on-background: #E4E6EA,
+
+    // Estados
+    error: #EF4444,
+    on-error: #FFFFFF,
+    error-container: rgba(239, 68, 68, 0.18),
+    on-error-container: #FCA5A5,
+
+    // Shape (raios)
+    corner-extra-small: 6px,
+    corner-small: 8px,
+    corner-medium: 12px,
+    corner-large: 16px,
+    corner-extra-large: 24px,
+  ));
+}
+
+// ============================================================================
+// CSS VARIABLES CUSTOM (complementares)
+// ============================================================================
+:root {
+  // Gradiente da marca
+  --pgr-grad-brand: linear-gradient(135deg, #6366F1 0%, #22D3EE 100%);
+
+  // Sombras
+  --pgr-glow-indigo: 0 8px 20px rgba(99, 102, 241, 0.30);
+  --pgr-shadow-deep: 0 20px 60px rgba(0, 0, 0, 0.40);
+
+  // Status semânticos (além do error de Material)
+  --pgr-ok: #10B981;
+  --pgr-warn: #F59E0B;
+
+  // Motion
+  --pgr-motion-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  // Fontes
+  --pgr-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+// ============================================================================
+// BASE
+// ============================================================================
+html, body {
   height: 100%;
-  @include mat.theme(
-    (
-      color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
-      ),
-      typography: Roboto,
-      density: 0,
-    )
-  );
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
+  background: var(--mat-sys-background);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
   margin: 0;
-  height: 100%;
+  -webkit-font-smoothing: antialiased;
 }
-/* You can add global styles to this file, and also import other style files */
+
+// Scrollbar discreta dark
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--mat-sys-surface-dim); }
+::-webkit-scrollbar-thumb { background: var(--mat-sys-outline); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--mat-sys-on-surface-variant); }
+
+// prefers-reduced-motion: derruba transições
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// Utility class for clearable spacing
+.w-full { width: 100%; }
