@@ -1,58 +1,72 @@
-<h2 mat-dialog-title data-testid="titulo-form-endereco">{{ isEdicao() ? 'Editar' : 'Novo' }} Endereço</h2>
-<mat-dialog-content>
-  <form [formGroup]="form" class="form">
-    <div class="row">
-      <mat-form-field appearance="outline" class="cep-field">
-        <mat-label>CEP</mat-label>
-        <input matInput formControlName="cep" placeholder="00000000" maxlength="8" data-testid="campo-cep" />
+<div class="p-6" style="background: var(--bg-1); color: var(--text-1); min-width: 0;">
+  <header class="flex justify-between items-start mb-5">
+    <div>
+      <h2 data-testid="titulo-form-endereco" class="text-lg font-semibold" style="color: var(--text-1)">
+        {{ isEdicao() ? 'Editar endereço' : 'Novo endereço' }}
+      </h2>
+      <p class="text-xs mt-0.5" style="color: var(--text-3)">CEP busca automaticamente após 8 dígitos</p>
+    </div>
+    <button type="button" (click)="dialogRef.close()" class="p-1 rounded hover:bg-white/5" style="color: var(--text-3)">
+      <app-icon-x [size]="18"></app-icon-x>
+    </button>
+  </header>
+
+  @if (erro()) {
+    <div class="mb-4 px-3 py-2.5 rounded-md text-sm border"
+         style="background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: #FCA5A5">
+      {{ erro() }}
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="salvar()" class="flex flex-col gap-3">
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color: var(--text-2)">CEP</label>
+        <input data-testid="campo-cep" formControlName="cep" class="ui-input" placeholder="00000000" maxlength="8"/>
         @if (buscandoCep()) {
-          <mat-spinner matSuffix diameter="18" data-testid="loader-cep"></mat-spinner>
+          <p data-testid="loader-cep" class="text-[11px] mt-1" style="color: var(--text-3)">Buscando…</p>
         }
-        @if (form.get('cep')?.hasError('pattern')) {
-          <mat-error>CEP deve ter 8 dígitos</mat-error>
-        }
-      </mat-form-field>
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color: var(--text-2)">UF</label>
+        <input data-testid="campo-estado" formControlName="estado" class="ui-input" placeholder="SP" maxlength="2"/>
+      </div>
     </div>
 
-    <mat-form-field appearance="outline" class="w-full">
-      <mat-label>Logradouro</mat-label>
-      <input matInput formControlName="logradouro" data-testid="campo-logradouro" />
-    </mat-form-field>
-
-    <div class="row">
-      <mat-form-field appearance="outline">
-        <mat-label>Número</mat-label>
-        <input matInput formControlName="numero" data-testid="campo-numero" />
-      </mat-form-field>
-      <mat-form-field appearance="outline" style="flex: 2">
-        <mat-label>Complemento</mat-label>
-        <input matInput formControlName="complemento" data-testid="campo-complemento" />
-      </mat-form-field>
+    <div>
+      <label class="block text-xs font-medium mb-1.5" style="color: var(--text-2)">Logradouro</label>
+      <input data-testid="campo-logradouro" formControlName="logradouro" class="ui-input"/>
     </div>
 
-    <mat-form-field appearance="outline" class="w-full">
-      <mat-label>Bairro</mat-label>
-      <input matInput formControlName="bairro" data-testid="campo-bairro" />
-    </mat-form-field>
-
-    <div class="row">
-      <mat-form-field appearance="outline" style="flex: 3">
-        <mat-label>Cidade</mat-label>
-        <input matInput formControlName="cidade" data-testid="campo-cidade" />
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Estado (UF)</mat-label>
-        <input matInput formControlName="estado" maxlength="2" data-testid="campo-estado" />
-      </mat-form-field>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color: var(--text-2)">Número</label>
+        <input data-testid="campo-numero" formControlName="numero" class="ui-input"/>
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color: var(--text-2)">Complemento</label>
+        <input data-testid="campo-complemento" formControlName="complemento" class="ui-input"/>
+      </div>
     </div>
+
+    <div>
+      <label class="block text-xs font-medium mb-1.5" style="color: var(--text-2)">Bairro</label>
+      <input data-testid="campo-bairro" formControlName="bairro" class="ui-input"/>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium mb-1.5" style="color: var(--text-2)">Cidade</label>
+      <input data-testid="campo-cidade" formControlName="cidade" class="ui-input"/>
+    </div>
+
+    <footer class="flex justify-end gap-2 mt-2 pt-4 border-t" style="border-color: var(--border-soft)">
+      <button data-testid="botao-cancelar-endereco" type="button" (click)="dialogRef.close()" class="ui-btn-ghost">Cancelar</button>
+      <button data-testid="botao-salvar-endereco" type="submit" [disabled]="form.invalid || salvando()" class="ui-btn-primary">
+        @if (salvando()) {
+          <span data-testid="loader-salvar-endereco" class="inline-block w-3 h-3 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          Salvando…
+        } @else { Salvar }
+      </button>
+    </footer>
   </form>
-</mat-dialog-content>
-<mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close data-testid="botao-cancelar-endereco">Cancelar</button>
-  <button mat-raised-button color="primary" (click)="salvar()" [disabled]="form.invalid || salvando()" data-testid="botao-salvar-endereco">
-    @if (salvando()) {
-      <mat-spinner diameter="18" style="display:inline-block;margin-right:4px" data-testid="loader-salvar-endereco"></mat-spinner>
-    }
-    Salvar
-  </button>
-</mat-dialog-actions>
+</div>

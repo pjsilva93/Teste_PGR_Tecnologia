@@ -1,29 +1,21 @@
-import { Component, inject, signal, OnInit, Inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { debounceTime, distinctUntilChanged, filter, switchMap } from 'rxjs';
 import { EnderecoService } from '../../../core/services/endereco.service';
 import { Endereco } from '../../../core/models/endereco.model';
+import { IconXComponent } from '../../../shared/icons';
 
 @Component({
   selector: 'app-endereco-form-dialog',
   standalone: true,
-  imports: [
-    CommonModule, ReactiveFormsModule, MatDialogModule,
-    MatFormFieldModule, MatInputModule, MatButtonModule,
-    MatProgressSpinnerModule, MatSnackBarModule
-  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, IconXComponent],
   templateUrl: './endereco-form-dialog.component.html'
 })
 export class EnderecoFormDialogComponent implements OnInit {
   private readonly enderecoService = inject(EnderecoService);
-  private readonly snackBar = inject(MatSnackBar);
   private readonly fb = inject(FormBuilder);
   readonly dialogRef = inject(MatDialogRef<EnderecoFormDialogComponent>);
 
@@ -42,6 +34,7 @@ export class EnderecoFormDialogComponent implements OnInit {
   readonly salvando = signal(false);
   readonly buscandoCep = signal(false);
   readonly isEdicao = signal(false);
+  readonly erro = signal<string | null>(null);
 
   ngOnInit(): void {
     if (this.data.endereco) {
@@ -71,31 +64,29 @@ export class EnderecoFormDialogComponent implements OnInit {
           estado: via.uf || this.form.value.estado
         });
       },
-      error: () => {
-        this.buscandoCep.set(false);
-        this.snackBar.open('CEP não encontrado', 'Fechar', { duration: 4000 });
-      }
+      error: () => this.buscandoCep.set(false)
     });
   }
 
   salvar(): void {
     if (this.form.invalid) return;
     this.salvando.set(true);
+    this.erro.set(null);
     const raw = this.form.getRawValue();
     const payload = Object.fromEntries(
       Object.entries(raw).map(([k, v]) => [k, v ?? undefined])
     ) as Record<string, string | undefined>;
+
     const obs = this.isEdicao()
       ? this.enderecoService.atualizar(this.data.endereco!.id, payload)
       : this.enderecoService.criar(payload as any);
 
     obs.subscribe({
       next: () => {
-        this.snackBar.open('Endereço salvo!', 'Fechar', { duration: 3000 });
         this.dialogRef.close(true);
       },
       error: err => {
-        this.snackBar.open(err.error?.mensagem ?? err.error?.message ?? 'Erro ao salvar', 'Fechar', { duration: 4000 });
+        this.erro.set(err?.error?.mensagem ?? err?.error?.message ?? 'Erro ao salvar');
         this.salvando.set(false);
       }
     });

@@ -1,18 +1,7 @@
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 8px;
-  min-width: 400px;
+:host ::ng-deep .mat-mdc-dialog-surface {
+  background: var(--bg-1) !important;
+  border-radius: var(--radius-lg) !important;
+  border: 1px solid var(--border);
+  padding: 0 !important;
+  box-shadow: var(--shadow-deep) !important;
 }
-
-.row {
-  display: flex;
-  gap: 16px;
-}
-
-.cep-field {
-  width: 180px;
-}
-
-.w-full { width: 100%; }
