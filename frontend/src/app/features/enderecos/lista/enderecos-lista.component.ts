@@ -11,6 +11,7 @@ import { MatCardModule } from '@angular/material/card';
 import { EnderecoService } from '../../../core/services/endereco.service';
 import { Endereco } from '../../../core/models/endereco.model';
 import { EnderecoFormDialogComponent } from '../form/endereco-form-dialog.component';
+import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 
 @Component({
   selector: 'app-enderecos-lista',
@@ -18,7 +19,8 @@ import { EnderecoFormDialogComponent } from '../form/endereco-form-dialog.compon
   imports: [
     CommonModule, MatTableModule, MatPaginatorModule,
     MatButtonModule, MatIconModule, MatDialogModule,
-    MatSnackBarModule, MatProgressSpinnerModule, MatCardModule
+    MatSnackBarModule, MatProgressSpinnerModule, MatCardModule,
+    PageHeaderComponent
   ],
   templateUrl: './enderecos-lista.component.html',
   styleUrl: './enderecos-lista.component.scss'
