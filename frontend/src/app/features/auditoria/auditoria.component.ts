@@ -7,13 +7,15 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatIconModule } from '@angular/material/icon';
 import { AuditoriaService } from '../../core/services/auditoria.service';
 import { AuditoriaResposta } from '../../core/models/auditoria.model';
+import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 
 @Component({
   selector: 'app-auditoria',
   standalone: true,
   imports: [
     CommonModule, MatTableModule, MatPaginatorModule,
-    MatCardModule, MatProgressSpinnerModule, MatIconModule
+    MatCardModule, MatProgressSpinnerModule, MatIconModule,
+    PageHeaderComponent
   ],
   templateUrl: './auditoria.component.html',
   styleUrl: './auditoria.component.scss'

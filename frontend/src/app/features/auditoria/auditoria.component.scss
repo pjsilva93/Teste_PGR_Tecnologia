@@ -1,1 +1,64 @@
+.pgr-loader {
+  margin: 60px auto;
+  display: block;
+}
+
+.pgr-list-card {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.pgr-list-table {
+  width: 100%;
+
+  th.mat-mdc-header-cell {
+    background: var(--mat-sys-surface-container-high);
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+  }
+
+  tr.mat-mdc-row {
+    transition: background var(--pgr-motion-fast);
+
+    &:hover {
+      background: var(--mat-sys-surface-container-low);
+    }
+  }
+}
+
+.pgr-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.pgr-status__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pgr-ok);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+}
+
+.pgr-status.off .pgr-status__dot {
+  background: var(--mat-sys-error);
+  box-shadow: none;
+}
+
+.pgr-mono {
+  font-family: var(--pgr-font-mono);
+  font-size: 12px;
+}
+
+.pgr-mono-mute {
+  font-family: var(--pgr-font-mono);
+  font-size: 11px;
+  color: var(--mat-sys-on-surface-variant);
+  margin-left: 4px;
+}
+
 .w-full { width: 100%; }
