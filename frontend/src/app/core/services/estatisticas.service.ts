@@ -19,15 +19,15 @@ export class EstatisticasService {
     const params = new HttpParams().set('page', 0).set('size', 1);
 
     const usuarios$ = this.http.get<Pagina<any>>(`${this.api}/usuarios`, { params }).pipe(
-      map(r => r.totalElements ?? 0),
+      map(r => r.totalElementos ?? 0),
       catchError(() => of(0))
     );
     const enderecos$ = this.http.get<Pagina<any>>(`${this.api}/enderecos`, { params }).pipe(
-      map(r => r.totalElements ?? 0),
+      map(r => r.totalElementos ?? 0),
       catchError(() => of(0))
     );
     const auditoria$ = this.http.get<Pagina<any>>(`${this.api}/auditoria`, { params }).pipe(
-      map(r => r.totalElements ?? 0),
+      map(r => r.totalElementos ?? 0),
       catchError(() => of(0))
     );
 
