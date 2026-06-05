@@ -1,41 +1,95 @@
-.sidenav-container {
+.pgr-shell {
   height: 100vh;
 }
 
-.sidenav {
+.pgr-shell__sidenav {
   width: 240px;
-  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  background: var(--mat-sys-surface-container);
+  border-right: 1px solid var(--mat-sys-outline-variant);
 }
 
-.sidenav-header {
+.pgr-shell__brand {
+  padding: 18px 16px 18px;
+}
+
+.pgr-shell__nav {
+  flex: 1;
+  padding: 8px 8px !important;
+  overflow-y: auto;
+}
+
+.pgr-shell__section-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface-variant);
+  padding: 14px 12px 4px;
+}
+
+::ng-deep .pgr-shell__nav .mat-mdc-list-item {
+  border-radius: 8px !important;
+  margin-bottom: 2px;
+  border-left: 3px solid transparent;
+  transition: background var(--pgr-motion-fast);
+
+  &.active-nav {
+    background: var(--mat-sys-primary-container) !important;
+    border-left-color: var(--mat-sys-primary);
+
+    .mat-icon, .mdc-list-item__primary-text {
+      color: var(--mat-sys-on-primary-container) !important;
+    }
+  }
+}
+
+.pgr-shell__user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  margin-top: auto;
+}
+
+.pgr-shell__user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pgr-shell__user-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pgr-shell__user-email {
+  font-size: 10px;
+  color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pgr-shell__topbar {
+  background: var(--mat-sys-surface-container) !important;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px;
-  font-size: 18px;
-  font-weight: 500;
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
-  margin-bottom: 8px;
 }
 
-.toolbar-spacer { flex: 1; }
-
-.content {
-  padding: 24px;
-  max-width: 1200px;
+.pgr-shell__content {
+  padding: 24px 32px;
+  max-width: 1280px;
   margin: 0 auto;
-}
 
-.active-link {
-  background: var(--mat-sys-secondary-container);
-  color: var(--mat-sys-on-secondary-container);
-  border-radius: 8px;
-}
-
-.user-menu-header {
-  padding: 8px 16px;
-  font-weight: 500;
-  color: var(--mat-sys-on-surface-variant);
-  font-size: 14px;
-  pointer-events: none;
+  @media (max-width: 768px) {
+    padding: 20px 16px;
+  }
 }

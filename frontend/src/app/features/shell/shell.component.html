@@ -1,66 +1,65 @@
-<mat-sidenav-container class="sidenav-container">
+<mat-sidenav-container class="pgr-shell">
   <mat-sidenav
     #sidenav
     [mode]="isMobile() ? 'over' : 'side'"
     [opened]="!isMobile()"
-    class="sidenav">
+    class="pgr-shell__sidenav">
 
-    <div class="sidenav-header">
-      <mat-icon>business</mat-icon>
-      <span>PGR Tecnologia</span>
+    <div class="pgr-shell__brand">
+      <app-logo variant="sidebar"></app-logo>
     </div>
+    <mat-divider></mat-divider>
 
-    <mat-nav-list>
-      <a mat-list-item routerLink="/app/dashboard" routerLinkActive="active-link">
+    <mat-nav-list class="pgr-shell__nav">
+      <div class="pgr-shell__section-label">Principal</div>
+      <a mat-list-item routerLink="/app/dashboard" routerLinkActive="active-nav" data-testid="menu-dashboard">
         <mat-icon matListItemIcon>dashboard</mat-icon>
         <span matListItemTitle>Dashboard</span>
       </a>
-      <a mat-list-item routerLink="/app/minha-conta" routerLinkActive="active-link">
+      <a mat-list-item routerLink="/app/minha-conta" routerLinkActive="active-nav" data-testid="menu-minha-conta">
         <mat-icon matListItemIcon>person</mat-icon>
         <span matListItemTitle>Minha Conta</span>
       </a>
-      <a mat-list-item routerLink="/app/enderecos" routerLinkActive="active-link">
+      <a mat-list-item routerLink="/app/enderecos" routerLinkActive="active-nav" data-testid="menu-enderecos">
         <mat-icon matListItemIcon>location_on</mat-icon>
         <span matListItemTitle>Endereços</span>
       </a>
+
       @if (auth.isAdmin()) {
-        <mat-divider></mat-divider>
-        <a mat-list-item routerLink="/app/usuarios" routerLinkActive="active-link">
+        <div class="pgr-shell__section-label">Administração</div>
+        <a mat-list-item routerLink="/app/usuarios" routerLinkActive="active-nav" data-testid="menu-usuarios">
           <mat-icon matListItemIcon>group</mat-icon>
           <span matListItemTitle>Usuários</span>
         </a>
-        <a mat-list-item routerLink="/app/auditoria" routerLinkActive="active-link">
+        <a mat-list-item routerLink="/app/auditoria" routerLinkActive="active-nav" data-testid="menu-auditoria">
           <mat-icon matListItemIcon>history</mat-icon>
           <span matListItemTitle>Auditoria</span>
         </a>
       }
     </mat-nav-list>
+
+    <div class="pgr-shell__user" data-testid="botao-menu-usuario">
+      <app-avatar [nome]="auth.usuario()?.nome ?? '?'" [size]="36"></app-avatar>
+      <div class="pgr-shell__user-info">
+        <div class="pgr-shell__user-name" data-testid="saudacao-usuario">{{ auth.usuario()?.nome }}</div>
+        <div class="pgr-shell__user-email">{{ auth.usuario()?.email }}</div>
+      </div>
+      <button mat-icon-button (click)="sair()" data-testid="botao-sair" aria-label="Sair">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
   </mat-sidenav>
 
   <mat-sidenav-content>
-    <mat-toolbar color="primary">
-      @if (isMobile()) {
-        <button mat-icon-button (click)="sidenav.toggle()">
+    @if (isMobile()) {
+      <mat-toolbar class="pgr-shell__topbar">
+        <button mat-icon-button (click)="sidenav.toggle()" aria-label="Menu">
           <mat-icon>menu</mat-icon>
         </button>
-      }
-      <span class="toolbar-spacer"></span>
-      <button mat-icon-button [matMenuTriggerFor]="userMenu">
-        <mat-icon>account_circle</mat-icon>
-      </button>
-      <mat-menu #userMenu="matMenu">
-        <div class="user-menu-header">{{ auth.usuario()?.nome }}</div>
-        <button mat-menu-item routerLink="/app/minha-conta">
-          <mat-icon>person</mat-icon> Minha Conta
-        </button>
-        <mat-divider></mat-divider>
-        <button mat-menu-item (click)="auth.sair()">
-          <mat-icon>logout</mat-icon> Sair
-        </button>
-      </mat-menu>
-    </mat-toolbar>
-
-    <main class="content">
+        <app-logo variant="sidebar"></app-logo>
+      </mat-toolbar>
+    }
+    <main class="pgr-shell__content">
       <router-outlet></router-outlet>
     </main>
   </mat-sidenav-content>
