@@ -3,6 +3,7 @@ package br.com.pgr.teste.usuario;
 import br.com.pgr.teste.comum.excecao.NegocioException;
 import br.com.pgr.teste.usuario.dto.AtualizarUsuarioRequest;
 import br.com.pgr.teste.usuario.dto.CriarUsuarioRequest;
+import br.com.pgr.teste.usuario.dto.UsuarioBuscaResposta;
 import br.com.pgr.teste.usuario.dto.UsuarioResposta;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -28,6 +29,13 @@ public class UsuarioService {
 
     public Page<UsuarioResposta> listar(Pageable pageable) {
         return repository.findAll(pageable).map(mapper::paraResposta);
+    }
+
+    public Page<UsuarioBuscaResposta> buscar(String termo, Pageable pageable) {
+        String t = termo == null ? "" : termo.trim();
+        return repository
+                .buscarPorTermo(t, pageable)
+                .map(u -> new UsuarioBuscaResposta(u.getId(), u.getNome(), u.getEmail()));
     }
 
     public UsuarioResposta buscarPorId(UUID id) {

@@ -5,7 +5,6 @@ import java.util.UUID;
 
 public record EnderecoResposta(
         UUID id,
-        UUID usuarioId,
         String cep,
         String logradouro,
         String numero,

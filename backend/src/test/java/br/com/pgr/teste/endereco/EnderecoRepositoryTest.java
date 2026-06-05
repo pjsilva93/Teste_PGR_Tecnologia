@@ -2,9 +2,6 @@ package br.com.pgr.teste.endereco;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import br.com.pgr.teste.usuario.Papel;
-import br.com.pgr.teste.usuario.Usuario;
-import br.com.pgr.teste.usuario.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,67 +23,50 @@ class EnderecoRepositoryTest {
 
     @Autowired EnderecoRepository enderecoRepository;
 
-    @Autowired UsuarioRepository usuarioRepository;
-
-    private Usuario usuario1;
-    private Usuario usuario2;
-
     @BeforeEach
     void setup() {
         enderecoRepository.deleteAll();
-        usuarioRepository.deleteAll();
-        usuario1 = usuarioRepository.save(criarUsuario("u1@pgr.com.br"));
-        usuario2 = usuarioRepository.save(criarUsuario("u2@pgr.com.br"));
     }
 
     @Test
-    void findByUsuarioId_retornaSoEnderecosDoProprioDono() {
-        enderecoRepository.save(criarEndereco(usuario1, "01001000", "São Paulo"));
-        enderecoRepository.save(criarEndereco(usuario1, "01310100", "São Paulo"));
-        enderecoRepository.save(criarEndereco(usuario2, "20040020", "Rio de Janeiro"));
+    void buscarPorTermo_filtraPorCep() {
+        enderecoRepository.save(criarEndereco("01001000", "Praça da Sé", "São Paulo"));
+        enderecoRepository.save(criarEndereco("20040020", "Av. Rio Branco", "Rio de Janeiro"));
 
-        var pagina = enderecoRepository.findByUsuarioId(usuario1.getId(), PageRequest.of(0, 10));
+        var pagina = enderecoRepository.buscarPorTermo("01001", PageRequest.of(0, 10));
+
+        assertThat(pagina.getContent()).hasSize(1);
+        assertThat(pagina.getContent().get(0).getCep()).isEqualTo("01001000");
+    }
+
+    @Test
+    void buscarPorTermo_filtraPorLogradouroOuCidade() {
+        enderecoRepository.save(criarEndereco("01001000", "Rua das Flores", "São Paulo"));
+        enderecoRepository.save(criarEndereco("20040020", "Av. Rio Branco", "Rio de Janeiro"));
+
+        var porCidade = enderecoRepository.buscarPorTermo("Rio", PageRequest.of(0, 10));
+        assertThat(porCidade.getContent()).hasSize(1);
+        assertThat(porCidade.getContent().get(0).getCidade()).isEqualTo("Rio de Janeiro");
+
+        var porLogradouro = enderecoRepository.buscarPorTermo("flores", PageRequest.of(0, 10));
+        assertThat(porLogradouro.getContent()).hasSize(1);
+        assertThat(porLogradouro.getContent().get(0).getLogradouro()).isEqualTo("Rua das Flores");
+    }
+
+    @Test
+    void buscarPorTermo_vazio_retornaTodos() {
+        enderecoRepository.save(criarEndereco("01001000", "Sé", "São Paulo"));
+        enderecoRepository.save(criarEndereco("20040020", "Centro", "Rio de Janeiro"));
+
+        var pagina = enderecoRepository.buscarPorTermo("", PageRequest.of(0, 10));
 
         assertThat(pagina.getContent()).hasSize(2);
-        assertThat(pagina.getContent())
-                .allSatisfy(e -> assertThat(e.getUsuario().getId()).isEqualTo(usuario1.getId()));
     }
 
-    @Test
-    void findByIdAndUsuarioId_retornaEmpty_seEnderecoDeOutroUsuario() {
-        Endereco e = enderecoRepository.save(criarEndereco(usuario2, "01001000", "São Paulo"));
-
-        var resultado = enderecoRepository.findByIdAndUsuarioId(e.getId(), usuario1.getId());
-
-        assertThat(resultado).isEmpty();
-    }
-
-    @Test
-    void deletarUsuario_removeCascataEnderecos() {
-        enderecoRepository.save(criarEndereco(usuario1, "01001000", "São Paulo"));
-        assertThat(enderecoRepository.findByUsuarioId(usuario1.getId(), PageRequest.of(0, 10)))
-                .isNotEmpty();
-
-        usuarioRepository.delete(usuario1);
-
-        assertThat(enderecoRepository.findByUsuarioId(usuario1.getId(), PageRequest.of(0, 10)))
-                .isEmpty();
-    }
-
-    private Usuario criarUsuario(String email) {
-        Usuario u = new Usuario();
-        u.setNome("Teste");
-        u.setEmail(email);
-        u.setSenhaHash("hash");
-        u.setPapel(Papel.USER);
-        return u;
-    }
-
-    private Endereco criarEndereco(Usuario usuario, String cep, String cidade) {
+    private Endereco criarEndereco(String cep, String logradouro, String cidade) {
         Endereco e = new Endereco();
-        e.setUsuario(usuario);
         e.setCep(cep);
-        e.setLogradouro("Rua Teste");
+        e.setLogradouro(logradouro);
         e.setCidade(cidade);
         e.setEstado("SP");
         return e;

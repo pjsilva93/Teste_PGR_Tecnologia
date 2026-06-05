@@ -16,7 +16,6 @@ public interface UsuarioMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "senhaHash", ignore = true)
-    @Mapping(target = "enderecos", ignore = true)
     @Mapping(target = "criadoEm", ignore = true)
     @Mapping(target = "atualizadoEm", ignore = true)
     @Mapping(target = "ativo", ignore = true)
@@ -26,7 +25,6 @@ public interface UsuarioMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "senhaHash", ignore = true)
     @Mapping(target = "papel", ignore = true)
-    @Mapping(target = "enderecos", ignore = true)
     @Mapping(target = "criadoEm", ignore = true)
     @Mapping(target = "atualizadoEm", ignore = true)
     @Mapping(target = "ativo", ignore = true)

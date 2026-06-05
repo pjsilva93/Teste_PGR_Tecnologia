@@ -3,9 +3,9 @@ package br.com.pgr.teste.endereco;
 import br.com.pgr.teste.comum.excecao.NegocioException;
 import br.com.pgr.teste.endereco.dto.AtualizarEnderecoRequest;
 import br.com.pgr.teste.endereco.dto.CriarEnderecoRequest;
+import br.com.pgr.teste.endereco.dto.EnderecoBuscaResposta;
 import br.com.pgr.teste.endereco.dto.EnderecoResposta;
-import br.com.pgr.teste.usuario.Usuario;
-import br.com.pgr.teste.usuario.UsuarioRepository;
+import br.com.pgr.teste.usuarioendereco.UsuarioEnderecoRepository;
 import br.com.pgr.teste.viacep.ViaCepClient;
 import br.com.pgr.teste.viacep.ViaCepResposta;
 import java.util.UUID;
@@ -19,45 +19,46 @@ import org.springframework.transaction.annotation.Transactional;
 public class EnderecoService {
 
     private final EnderecoRepository enderecoRepository;
-    private final UsuarioRepository usuarioRepository;
+    private final UsuarioEnderecoRepository vinculoRepository;
     private final ViaCepClient viaCepClient;
     private final EnderecoMapper enderecoMapper;
 
     public EnderecoService(
             EnderecoRepository enderecoRepository,
-            UsuarioRepository usuarioRepository,
+            UsuarioEnderecoRepository vinculoRepository,
             ViaCepClient viaCepClient,
             EnderecoMapper enderecoMapper) {
         this.enderecoRepository = enderecoRepository;
-        this.usuarioRepository = usuarioRepository;
+        this.vinculoRepository = vinculoRepository;
         this.viaCepClient = viaCepClient;
         this.enderecoMapper = enderecoMapper;
     }
 
-    public Page<EnderecoResposta> listarDoUsuario(UUID usuarioId, Pageable pageable) {
-        return enderecoRepository
-                .findByUsuarioId(usuarioId, pageable)
+    public Page<EnderecoResposta> listar(Pageable pageable) {
+        return enderecoRepository.findAll(pageable).map(enderecoMapper::paraResposta);
+    }
+
+    public Page<EnderecoResposta> listarVinculados(UUID usuarioId, Pageable pageable) {
+        return vinculoRepository
+                .enderecosVinculados(usuarioId, pageable)
                 .map(enderecoMapper::paraResposta);
     }
 
-    public EnderecoResposta buscarPorId(UUID id, UUID usuarioId) {
-        return enderecoMapper.paraResposta(encontrarOuFalhar(id, usuarioId));
+    public Page<EnderecoBuscaResposta> buscar(String termo, Pageable pageable) {
+        String t = termo == null ? "" : termo.trim();
+        return enderecoRepository.buscarPorTermo(t, pageable).map(this::paraBusca);
+    }
+
+    public EnderecoResposta buscarPorId(UUID id) {
+        return enderecoMapper.paraResposta(encontrarOuFalhar(id));
     }
 
     @Transactional
-    public EnderecoResposta criar(UUID usuarioId, CriarEnderecoRequest req) {
-        Usuario usuario =
-                usuarioRepository
-                        .findById(usuarioId)
-                        .orElseThrow(
-                                () ->
-                                        new NegocioException(
-                                                "Usuário não encontrado", HttpStatus.NOT_FOUND));
+    public EnderecoResposta criar(CriarEnderecoRequest req) {
         String cep = req.cep().replaceAll("\\D", "");
         ViaCepResposta via = viaCepClient.buscar(cep);
 
         Endereco e = new Endereco();
-        e.setUsuario(usuario);
         e.setCep(cep);
         e.setLogradouro(coalesce(req.logradouro(), via.logradouro()));
         e.setNumero(req.numero());
@@ -74,8 +75,8 @@ public class EnderecoService {
     }
 
     @Transactional
-    public EnderecoResposta atualizar(UUID id, UUID usuarioId, AtualizarEnderecoRequest req) {
-        Endereco e = encontrarOuFalhar(id, usuarioId);
+    public EnderecoResposta atualizar(UUID id, AtualizarEnderecoRequest req) {
+        Endereco e = encontrarOuFalhar(id);
         if (req.cep() != null) {
             String cepNorm = req.cep().replaceAll("\\D", "");
             ViaCepResposta via = viaCepClient.buscar(cepNorm);
@@ -91,18 +92,26 @@ public class EnderecoService {
     }
 
     @Transactional
-    public void deletar(UUID id, UUID usuarioId) {
-        Endereco e = encontrarOuFalhar(id, usuarioId);
+    public void deletar(UUID id) {
+        Endereco e = encontrarOuFalhar(id);
         enderecoRepository.delete(e);
     }
 
-    private Endereco encontrarOuFalhar(UUID id, UUID usuarioId) {
+    private Endereco encontrarOuFalhar(UUID id) {
         return enderecoRepository
-                .findByIdAndUsuarioId(id, usuarioId)
+                .findById(id)
                 .orElseThrow(
                         () ->
                                 new NegocioException(
                                         "Endereço não encontrado", HttpStatus.NOT_FOUND));
+    }
+
+    private EnderecoBuscaResposta paraBusca(Endereco e) {
+        String resumo =
+                String.format(
+                        "%s — %s, %s/%s",
+                        e.getCep(), e.getLogradouro(), e.getCidade(), e.getEstado());
+        return new EnderecoBuscaResposta(e.getId(), resumo);
     }
 
     private static String coalesce(String a, String b) {

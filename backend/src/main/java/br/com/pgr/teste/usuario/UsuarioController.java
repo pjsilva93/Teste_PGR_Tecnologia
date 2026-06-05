@@ -4,6 +4,7 @@ import br.com.pgr.teste.comum.paginacao.OrdenacaoValidador;
 import br.com.pgr.teste.comum.paginacao.PaginaResposta;
 import br.com.pgr.teste.usuario.dto.AtualizarUsuarioRequest;
 import br.com.pgr.teste.usuario.dto.CriarUsuarioRequest;
+import br.com.pgr.teste.usuario.dto.UsuarioBuscaResposta;
 import br.com.pgr.teste.usuario.dto.UsuarioResposta;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -46,6 +48,15 @@ public class UsuarioController {
         return PaginaResposta.de(
                 usuarioService.listar(
                         OrdenacaoValidador.sanitizar(pageable, ORDENACAO_PERMITIDA, "criadoEm")));
+    }
+
+    @GetMapping("/busca")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Busca usuários para autocomplete (ADMIN)")
+    public PaginaResposta<UsuarioBuscaResposta> buscarParaAutocomplete(
+            @RequestParam(defaultValue = "") String termo,
+            @PageableDefault(size = 10) Pageable pageable) {
+        return PaginaResposta.de(usuarioService.buscar(termo, pageable));
     }
 
     @GetMapping("/{id}")

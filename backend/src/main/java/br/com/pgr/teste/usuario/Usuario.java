@@ -1,7 +1,5 @@
 package br.com.pgr.teste.usuario;
 
-import br.com.pgr.teste.endereco.Endereco;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,13 +7,10 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -48,9 +43,6 @@ public class Usuario {
 
     @Column(name = "atualizado_em", nullable = false)
     private Instant atualizadoEm;
-
-    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Endereco> enderecos = new ArrayList<>();
 
     @PrePersist
     void aoCriar() {
@@ -118,10 +110,6 @@ public class Usuario {
 
     public Instant getAtualizadoEm() {
         return atualizadoEm;
-    }
-
-    public List<Endereco> getEnderecos() {
-        return enderecos;
     }
 
     @Override

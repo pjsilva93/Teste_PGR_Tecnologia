@@ -10,9 +10,7 @@ import br.com.pgr.teste.comum.excecao.NegocioException;
 import br.com.pgr.teste.endereco.dto.AtualizarEnderecoRequest;
 import br.com.pgr.teste.endereco.dto.CriarEnderecoRequest;
 import br.com.pgr.teste.endereco.dto.EnderecoResposta;
-import br.com.pgr.teste.usuario.Papel;
-import br.com.pgr.teste.usuario.Usuario;
-import br.com.pgr.teste.usuario.UsuarioRepository;
+import br.com.pgr.teste.usuarioendereco.UsuarioEnderecoRepository;
 import br.com.pgr.teste.viacep.ViaCepClient;
 import br.com.pgr.teste.viacep.ViaCepResposta;
 import java.time.Instant;
@@ -33,7 +31,7 @@ import org.springframework.http.HttpStatus;
 class EnderecoServiceTest {
 
     @Mock EnderecoRepository enderecoRepository;
-    @Mock UsuarioRepository usuarioRepository;
+    @Mock UsuarioEnderecoRepository vinculoRepository;
     @Mock ViaCepClient viaCepClient;
     @Mock EnderecoMapper enderecoMapper;
 
@@ -43,38 +41,51 @@ class EnderecoServiceTest {
     void setup() {
         service =
                 new EnderecoService(
-                        enderecoRepository, usuarioRepository, viaCepClient, enderecoMapper);
+                        enderecoRepository, vinculoRepository, viaCepClient, enderecoMapper);
     }
 
     @Test
-    void listarDoUsuario_delegaParaRepositorioEMapeia() {
-        UUID usuarioId = UUID.randomUUID();
-        Endereco endereco = criarEndereco(criarUsuario(usuarioId));
+    void listar_delegaParaRepositorioEMapeia() {
+        Endereco endereco = criarEndereco();
         EnderecoResposta resposta = criarResposta(endereco);
         Page<Endereco> pagina = new PageImpl<>(List.of(endereco));
         PageRequest pageRequest = PageRequest.of(0, 10);
 
-        when(enderecoRepository.findByUsuarioId(usuarioId, pageRequest)).thenReturn(pagina);
+        when(enderecoRepository.findAll(pageRequest)).thenReturn(pagina);
         when(enderecoMapper.paraResposta(endereco)).thenReturn(resposta);
 
-        Page<EnderecoResposta> resultado = service.listarDoUsuario(usuarioId, pageRequest);
+        Page<EnderecoResposta> resultado = service.listar(pageRequest);
 
         assertThat(resultado.getContent()).hasSize(1);
         assertThat(resultado.getContent().get(0).cep()).isEqualTo("01001000");
     }
 
     @Test
-    void buscarPorId_enderecoExiste_retornaResposta() {
-        UUID id = UUID.randomUUID();
+    void listarVinculados_usaUsuarioEnderecoRepository() {
         UUID usuarioId = UUID.randomUUID();
-        Endereco endereco = criarEndereco(criarUsuario(usuarioId));
+        Endereco endereco = criarEndereco();
         EnderecoResposta resposta = criarResposta(endereco);
+        Page<Endereco> pagina = new PageImpl<>(List.of(endereco));
+        PageRequest pageRequest = PageRequest.of(0, 10);
 
-        when(enderecoRepository.findByIdAndUsuarioId(id, usuarioId))
-                .thenReturn(Optional.of(endereco));
+        when(vinculoRepository.enderecosVinculados(usuarioId, pageRequest)).thenReturn(pagina);
         when(enderecoMapper.paraResposta(endereco)).thenReturn(resposta);
 
-        EnderecoResposta resultado = service.buscarPorId(id, usuarioId);
+        Page<EnderecoResposta> resultado = service.listarVinculados(usuarioId, pageRequest);
+
+        assertThat(resultado.getContent()).hasSize(1);
+    }
+
+    @Test
+    void buscarPorId_enderecoExiste_retornaResposta() {
+        UUID id = UUID.randomUUID();
+        Endereco endereco = criarEndereco();
+        EnderecoResposta resposta = criarResposta(endereco);
+
+        when(enderecoRepository.findById(id)).thenReturn(Optional.of(endereco));
+        when(enderecoMapper.paraResposta(endereco)).thenReturn(resposta);
+
+        EnderecoResposta resultado = service.buscarPorId(id);
 
         assertThat(resultado.cep()).isEqualTo("01001000");
     }
@@ -82,10 +93,9 @@ class EnderecoServiceTest {
     @Test
     void buscarPorId_naoEncontrado_lanca404() {
         UUID id = UUID.randomUUID();
-        UUID usuarioId = UUID.randomUUID();
-        when(enderecoRepository.findByIdAndUsuarioId(id, usuarioId)).thenReturn(Optional.empty());
+        when(enderecoRepository.findById(id)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.buscarPorId(id, usuarioId))
+        assertThatThrownBy(() -> service.buscarPorId(id))
                 .isInstanceOf(NegocioException.class)
                 .satisfies(
                         e ->
@@ -94,34 +104,40 @@ class EnderecoServiceTest {
     }
 
     @Test
-    void criar_usuarioExisteECepValido_salvaNoBanco() {
-        UUID usuarioId = UUID.randomUUID();
-        Usuario usuario = criarUsuario(usuarioId);
-        Endereco salvo = criarEndereco(usuario);
+    void criar_cepValido_salvaSemDono() {
+        Endereco salvo = criarEndereco();
         EnderecoResposta resposta = criarResposta(salvo);
         ViaCepResposta viaCep =
                 new ViaCepResposta("01001-000", "Praça da Sé", null, "Sé", "São Paulo", "SP", null);
 
-        when(usuarioRepository.findById(usuarioId)).thenReturn(Optional.of(usuario));
         when(viaCepClient.buscar("01001000")).thenReturn(viaCep);
         when(enderecoRepository.save(any())).thenReturn(salvo);
         when(enderecoMapper.paraResposta(any())).thenReturn(resposta);
 
         var req = new CriarEnderecoRequest("01001000", null, "10", null, null, null, null);
-        EnderecoResposta resultado = service.criar(usuarioId, req);
+        EnderecoResposta resultado = service.criar(req);
 
         assertThat(resultado.cep()).isEqualTo("01001000");
         verify(enderecoRepository).save(any(Endereco.class));
     }
 
     @Test
-    void criar_usuarioNaoEncontrado_lanca404() {
-        UUID usuarioId = UUID.randomUUID();
-        when(usuarioRepository.findById(usuarioId)).thenReturn(Optional.empty());
+    void deletar_enderecoExiste_remove() {
+        UUID id = UUID.randomUUID();
+        Endereco endereco = criarEndereco();
+        when(enderecoRepository.findById(id)).thenReturn(Optional.of(endereco));
 
-        var req = new CriarEnderecoRequest("01001000", null, "10", null, null, null, null);
+        service.deletar(id);
 
-        assertThatThrownBy(() -> service.criar(usuarioId, req))
+        verify(enderecoRepository).delete(endereco);
+    }
+
+    @Test
+    void deletar_enderecoInexistente_lanca404() {
+        UUID id = UUID.randomUUID();
+        when(enderecoRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.deletar(id))
                 .isInstanceOf(NegocioException.class)
                 .satisfies(
                         e ->
@@ -130,51 +146,24 @@ class EnderecoServiceTest {
     }
 
     @Test
-    void deletar_enderecoExiste_remove() {
-        UUID id = UUID.randomUUID();
-        UUID usuarioId = UUID.randomUUID();
-        Endereco endereco = criarEndereco(criarUsuario(usuarioId));
-
-        when(enderecoRepository.findByIdAndUsuarioId(id, usuarioId))
-                .thenReturn(Optional.of(endereco));
-
-        service.deletar(id, usuarioId);
-
-        verify(enderecoRepository).delete(endereco);
-    }
-
-    @Test
     void atualizar_semMudarCep_apenasMapeia() {
         UUID id = UUID.randomUUID();
-        UUID usuarioId = UUID.randomUUID();
-        Endereco endereco = criarEndereco(criarUsuario(usuarioId));
+        Endereco endereco = criarEndereco();
         EnderecoResposta resposta = criarResposta(endereco);
 
-        when(enderecoRepository.findByIdAndUsuarioId(id, usuarioId))
-                .thenReturn(Optional.of(endereco));
+        when(enderecoRepository.findById(id)).thenReturn(Optional.of(endereco));
         when(enderecoRepository.save(endereco)).thenReturn(endereco);
         when(enderecoMapper.paraResposta(endereco)).thenReturn(resposta);
 
         var req = new AtualizarEnderecoRequest(null, "100", null, null, null, null, null);
-        service.atualizar(id, usuarioId, req);
+        service.atualizar(id, req);
 
         verify(enderecoMapper).atualizarEntidade(endereco, req);
     }
 
-    private Usuario criarUsuario(UUID id) {
-        Usuario u = new Usuario();
-        u.setId(id);
-        u.setNome("Teste");
-        u.setEmail("teste@pgr.com.br");
-        u.setSenhaHash("hash");
-        u.setPapel(Papel.USER);
-        return u;
-    }
-
-    private Endereco criarEndereco(Usuario usuario) {
+    private Endereco criarEndereco() {
         Endereco e = new Endereco();
         e.setId(UUID.randomUUID());
-        e.setUsuario(usuario);
         e.setCep("01001000");
         e.setLogradouro("Praça da Sé");
         e.setCidade("São Paulo");
@@ -185,7 +174,6 @@ class EnderecoServiceTest {
     private EnderecoResposta criarResposta(Endereco e) {
         return new EnderecoResposta(
                 e.getId(),
-                e.getUsuario().getId(),
                 e.getCep(),
                 e.getLogradouro(),
                 null,
