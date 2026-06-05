@@ -10,6 +10,8 @@ import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { UsuarioService } from '../../../core/services/usuario.service';
 import { Usuario } from '../../../core/models/usuario.model';
+import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
+import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
 
 @Component({
   selector: 'app-usuarios-lista',
@@ -17,7 +19,8 @@ import { Usuario } from '../../../core/models/usuario.model';
   imports: [
     CommonModule, MatTableModule, MatPaginatorModule,
     MatButtonModule, MatIconModule, MatCardModule,
-    MatChipsModule, MatSnackBarModule, MatProgressSpinnerModule
+    MatChipsModule, MatSnackBarModule, MatProgressSpinnerModule,
+    PageHeaderComponent, AvatarComponent
   ],
   templateUrl: './usuarios-lista.component.html',
   styleUrl: './usuarios-lista.component.scss'
