@@ -1,12 +1,12 @@
-<h2 mat-dialog-title>{{ isEdicao() ? 'Editar' : 'Novo' }} Endereço</h2>
+<h2 mat-dialog-title data-testid="titulo-form-endereco">{{ isEdicao() ? 'Editar' : 'Novo' }} Endereço</h2>
 <mat-dialog-content>
   <form [formGroup]="form" class="form">
     <div class="row">
       <mat-form-field appearance="outline" class="cep-field">
         <mat-label>CEP</mat-label>
-        <input matInput formControlName="cep" placeholder="00000000" maxlength="8" />
+        <input matInput formControlName="cep" placeholder="00000000" maxlength="8" data-testid="campo-cep" />
         @if (buscandoCep()) {
-          <mat-spinner matSuffix diameter="18"></mat-spinner>
+          <mat-spinner matSuffix diameter="18" data-testid="loader-cep"></mat-spinner>
         }
         @if (form.get('cep')?.hasError('pattern')) {
           <mat-error>CEP deve ter 8 dígitos</mat-error>
@@ -16,42 +16,42 @@
 
     <mat-form-field appearance="outline" class="w-full">
       <mat-label>Logradouro</mat-label>
-      <input matInput formControlName="logradouro" />
+      <input matInput formControlName="logradouro" data-testid="campo-logradouro" />
     </mat-form-field>
 
     <div class="row">
       <mat-form-field appearance="outline">
         <mat-label>Número</mat-label>
-        <input matInput formControlName="numero" />
+        <input matInput formControlName="numero" data-testid="campo-numero" />
       </mat-form-field>
       <mat-form-field appearance="outline" style="flex: 2">
         <mat-label>Complemento</mat-label>
-        <input matInput formControlName="complemento" />
+        <input matInput formControlName="complemento" data-testid="campo-complemento" />
       </mat-form-field>
     </div>
 
     <mat-form-field appearance="outline" class="w-full">
       <mat-label>Bairro</mat-label>
-      <input matInput formControlName="bairro" />
+      <input matInput formControlName="bairro" data-testid="campo-bairro" />
     </mat-form-field>
 
     <div class="row">
       <mat-form-field appearance="outline" style="flex: 3">
         <mat-label>Cidade</mat-label>
-        <input matInput formControlName="cidade" />
+        <input matInput formControlName="cidade" data-testid="campo-cidade" />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Estado (UF)</mat-label>
-        <input matInput formControlName="estado" maxlength="2" />
+        <input matInput formControlName="estado" maxlength="2" data-testid="campo-estado" />
       </mat-form-field>
     </div>
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close>Cancelar</button>
-  <button mat-raised-button color="primary" (click)="salvar()" [disabled]="form.invalid || salvando()">
+  <button mat-button mat-dialog-close data-testid="botao-cancelar-endereco">Cancelar</button>
+  <button mat-raised-button color="primary" (click)="salvar()" [disabled]="form.invalid || salvando()" data-testid="botao-salvar-endereco">
     @if (salvando()) {
-      <mat-spinner diameter="18" style="display:inline-block;margin-right:4px"></mat-spinner>
+      <mat-spinner diameter="18" style="display:inline-block;margin-right:4px" data-testid="loader-salvar-endereco"></mat-spinner>
     }
     Salvar
   </button>

@@ -1,10 +1,10 @@
-<h2>Minha Conta</h2>
-<mat-card style="max-width: 500px">
+<h2 data-testid="titulo-minha-conta">Minha Conta</h2>
+<mat-card style="max-width: 500px" data-testid="formulario-minha-conta">
   <mat-card-content>
     <form [formGroup]="form" (ngSubmit)="salvar()" class="form">
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>Nome</mat-label>
-        <input matInput formControlName="nome" />
+        <input matInput formControlName="nome" data-testid="campo-nome-minha-conta" />
         @if (form.get('nome')?.hasError('required')) {
           <mat-error>Nome é obrigatório</mat-error>
         }
@@ -12,15 +12,15 @@
 
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>E-mail</mat-label>
-        <input matInput type="email" formControlName="email" />
+        <input matInput type="email" formControlName="email" data-testid="campo-email-minha-conta" />
         @if (form.get('email')?.hasError('email')) {
           <mat-error>E-mail inválido</mat-error>
         }
       </mat-form-field>
 
-      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || carregando()">
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || carregando()" data-testid="botao-salvar-minha-conta">
         @if (carregando()) {
-          <mat-spinner diameter="20" style="display:inline-block;margin-right:8px"></mat-spinner>
+          <mat-spinner diameter="20" style="display:inline-block;margin-right:8px" data-testid="loader-minha-conta"></mat-spinner>
         }
         Salvar
       </button>

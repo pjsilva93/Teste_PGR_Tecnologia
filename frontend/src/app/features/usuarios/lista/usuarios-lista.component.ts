@@ -41,8 +41,8 @@ export class UsuariosListaComponent implements OnInit {
     this.carregando.set(true);
     this.usuarioService.listar(this.pagina, this.tamanho).subscribe({
       next: page => {
-        this.usuarios.set(page.content);
-        this.total.set(page.totalElements);
+        this.usuarios.set(page.conteudo);
+        this.total.set(page.totalElementos);
         this.carregando.set(false);
       },
       error: () => this.carregando.set(false)
@@ -62,7 +62,7 @@ export class UsuariosListaComponent implements OnInit {
         this.snackBar.open('Usuário removido!', 'Fechar', { duration: 3000 });
         this.carregar();
       },
-      error: err => this.snackBar.open(err.error?.message ?? 'Erro ao remover', 'Fechar', { duration: 4000 })
+      error: err => this.snackBar.open(err.error?.mensagem ?? err.error?.message ?? 'Erro ao remover', 'Fechar', { duration: 4000 })
     });
   }
 }

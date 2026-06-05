@@ -54,7 +54,7 @@ export class CadastroComponent {
     this.auth.cadastrar({ nome: nome!, email: email!, senha: senha! }).subscribe({
       next: () => this.router.navigate(['/app/dashboard']),
       error: err => {
-        this.erro.set(err.error?.message ?? 'Erro ao cadastrar');
+        this.erro.set(err.error?.mensagem ?? err.error?.message ?? 'Erro ao cadastrar');
         this.carregando.set(false);
       }
     });
