@@ -1,39 +1,54 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTableModule } from '@angular/material/table';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatDialogModule, MatDialog } from '@angular/material/dialog';
-import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
+import { AuthService } from '../../../core/services/auth.service';
 import { EnderecoService } from '../../../core/services/endereco.service';
 import { Endereco } from '../../../core/models/endereco.model';
 import { EnderecoFormDialogComponent } from '../form/endereco-form-dialog.component';
+import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
+import { SearchToolbarComponent } from '../../../shared/ui/search-toolbar/search-toolbar.component';
+import { PaginationComponent } from '../../../shared/ui/pagination/pagination.component';
+import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
+import { IconTrashComponent, IconEditComponent, IconMapPinComponent } from '../../../shared/icons';
 
 @Component({
   selector: 'app-enderecos-lista',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule, MatTableModule, MatPaginatorModule,
-    MatButtonModule, MatIconModule, MatDialogModule,
-    MatSnackBarModule, MatProgressSpinnerModule, MatCardModule
+    CommonModule,
+    PageHeaderComponent,
+    SearchToolbarComponent,
+    PaginationComponent,
+    EmptyStateComponent,
+    IconTrashComponent,
+    IconEditComponent,
+    IconMapPinComponent,
   ],
   templateUrl: './enderecos-lista.component.html',
-  styleUrl: './enderecos-lista.component.scss'
 })
 export class EnderecosListaComponent implements OnInit {
-  private readonly enderecoService = inject(EnderecoService);
+  private readonly service = inject(EnderecoService);
+  private readonly auth = inject(AuthService);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
 
-  readonly colunas = ['cep', 'logradouro', 'numero', 'cidade', 'estado', 'acoes'];
   readonly enderecos = signal<Endereco[]>([]);
+  readonly carregando = signal(true);
+  readonly busca = signal('');
+  readonly page = signal(0);
+  readonly tamanho = 10;
   readonly total = signal(0);
-  readonly carregando = signal(false);
-  pagina = 0;
-  tamanho = 10;
+
+  readonly filtrados = computed(() => {
+    const q = this.busca().toLowerCase().trim();
+    if (!q) return this.enderecos();
+    return this.enderecos().filter(
+      (e) =>
+        (e.logradouro ?? '').toLowerCase().includes(q) ||
+        (e.cidade ?? '').toLowerCase().includes(q) ||
+        (e.cep ?? '').includes(q),
+    );
+  });
 
   ngOnInit(): void {
     this.carregar();
@@ -41,40 +56,33 @@ export class EnderecosListaComponent implements OnInit {
 
   carregar(): void {
     this.carregando.set(true);
-    this.enderecoService.listar(this.pagina, this.tamanho).subscribe({
-      next: page => {
-        this.enderecos.set(page.conteudo);
-        this.total.set(page.totalElementos);
+    this.service.listar(this.page(), this.tamanho).subscribe({
+      next: (resp) => {
+        this.enderecos.set(resp.conteudo ?? []);
+        this.total.set(resp.totalElementos ?? 0);
         this.carregando.set(false);
       },
-      error: () => this.carregando.set(false)
+      error: () => this.carregando.set(false),
     });
   }
 
-  mudarPagina(ev: PageEvent): void {
-    this.pagina = ev.pageIndex;
-    this.tamanho = ev.pageSize;
+  mudarPagina(n: number): void {
+    this.page.set(n);
     this.carregar();
   }
 
   abrirFormulario(endereco?: Endereco): void {
     const ref = this.dialog.open(EnderecoFormDialogComponent, {
-      width: '600px',
-      data: { endereco }
+      width: '480px',
+      data: { usuarioId: this.auth.usuario()?.id, endereco },
     });
-    ref.afterClosed().subscribe(result => {
-      if (result) this.carregar();
+    ref.afterClosed().subscribe((r) => {
+      if (r) this.carregar();
     });
   }
 
   deletar(id: string): void {
-    if (!confirm('Confirma exclusão do endereço?')) return;
-    this.enderecoService.deletar(id).subscribe({
-      next: () => {
-        this.snackBar.open('Endereço removido!', 'Fechar', { duration: 3000 });
-        this.carregar();
-      },
-      error: err => this.snackBar.open(err.error?.mensagem ?? err.error?.message ?? 'Erro ao remover', 'Fechar', { duration: 4000 })
-    });
+    if (!confirm('Excluir este endereço?')) return;
+    this.service.deletar(id).subscribe({ next: () => this.carregar() });
   }
 }

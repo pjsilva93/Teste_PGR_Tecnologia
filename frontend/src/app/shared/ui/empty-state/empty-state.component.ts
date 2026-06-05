@@ -17,6 +17,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
       @if (acaoLabel()) {
         <button
           type="button"
+          [attr.data-testid]="acaoTestId() || null"
           class="mt-4 px-4 py-2 rounded-md text-sm font-medium text-white transition-colors"
           style="background: var(--primary)"
           (click)="acao.emit()">
@@ -30,5 +31,6 @@ export class EmptyStateComponent {
   readonly titulo = input.required<string>();
   readonly sub = input<string>('');
   readonly acaoLabel = input<string>('');
+  readonly acaoTestId = input<string>('');
   readonly acao = output<void>();
 }

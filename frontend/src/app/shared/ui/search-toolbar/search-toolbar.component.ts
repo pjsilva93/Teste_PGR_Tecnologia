@@ -21,7 +21,7 @@ import { IconSearchComponent, IconPlusComponent } from '../../icons';
           class="ui-input pl-8 py-1.5 text-sm"/>
       </div>
       @if (ctaLabel()) {
-        <button type="button" (click)="cta.emit()" class="ui-btn-primary flex items-center gap-1.5">
+        <button type="button" (click)="cta.emit()" [attr.data-testid]="ctaTestId() || null" class="ui-btn-primary flex items-center gap-1.5">
           <app-icon-plus [size]="14"></app-icon-plus> {{ ctaLabel() }}
         </button>
       }
@@ -31,6 +31,7 @@ import { IconSearchComponent, IconPlusComponent } from '../../icons';
 export class SearchToolbarComponent {
   readonly placeholder = input<string>('Buscar...');
   readonly ctaLabel = input<string>('');
+  readonly ctaTestId = input<string>('');
   query = '';
   readonly queryChange = output<string>();
   readonly cta = output<void>();

@@ -1,68 +1,67 @@
-<div class="header">
-  <h2>Meus Endereços</h2>
-  <button mat-raised-button color="primary" (click)="abrirFormulario()" data-testid="botao-novo-endereco">
-    <mat-icon>add</mat-icon> Novo Endereço
-  </button>
-</div>
+<app-page-header titulo="Meus endereços" sub="Cadastre e gerencie seus endereços"></app-page-header>
 
-@if (carregando()) {
-  <mat-spinner style="margin: 40px auto; display: block" data-testid="loader-enderecos"></mat-spinner>
-} @else if (enderecos().length === 0) {
-  <mat-card data-testid="estado-vazio-enderecos">
-    <mat-card-content style="text-align: center; padding: 32px">
-      <mat-icon style="font-size: 48px; color: var(--mat-sys-on-surface-variant)">location_off</mat-icon>
-      <p>Nenhum endereço cadastrado</p>
-      <button mat-raised-button color="primary" (click)="abrirFormulario()" data-testid="botao-primeiro-endereco">
-        Adicionar primeiro endereço
-      </button>
-    </mat-card-content>
-  </mat-card>
-} @else {
-  <mat-card>
-    <table mat-table [dataSource]="enderecos()" class="w-full" data-testid="tabela-enderecos">
-      <ng-container matColumnDef="cep">
-        <th mat-header-cell *matHeaderCellDef>CEP</th>
-        <td mat-cell *matCellDef="let e" data-testid="coluna-cep-endereco">{{ e.cep }}</td>
-      </ng-container>
-      <ng-container matColumnDef="logradouro">
-        <th mat-header-cell *matHeaderCellDef>Logradouro</th>
-        <td mat-cell *matCellDef="let e" data-testid="coluna-logradouro-endereco">{{ e.logradouro }}{{ e.numero ? ', ' + e.numero : '' }}</td>
-      </ng-container>
-      <ng-container matColumnDef="numero">
-        <th mat-header-cell *matHeaderCellDef>Bairro</th>
-        <td mat-cell *matCellDef="let e" data-testid="coluna-bairro-endereco">{{ e.bairro }}</td>
-      </ng-container>
-      <ng-container matColumnDef="cidade">
-        <th mat-header-cell *matHeaderCellDef>Cidade</th>
-        <td mat-cell *matCellDef="let e" data-testid="coluna-cidade-endereco">{{ e.cidade }}</td>
-      </ng-container>
-      <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef>Estado</th>
-        <td mat-cell *matCellDef="let e" data-testid="coluna-estado-endereco">{{ e.estado }}</td>
-      </ng-container>
-      <ng-container matColumnDef="acoes">
-        <th mat-header-cell *matHeaderCellDef></th>
-        <td mat-cell *matCellDef="let e">
-          <button mat-icon-button (click)="abrirFormulario(e)" title="Editar" [attr.data-testid]="'botao-editar-endereco-' + e.id">
-            <mat-icon>edit</mat-icon>
-          </button>
-          <button mat-icon-button color="warn" (click)="deletar(e.id)" title="Excluir" [attr.data-testid]="'botao-deletar-endereco-' + e.id">
-            <mat-icon>delete</mat-icon>
-          </button>
-        </td>
-      </ng-container>
+<div class="rounded-lg overflow-hidden border" style="background: var(--bg-1); border-color: var(--border-soft)">
+  <app-search-toolbar
+    placeholder="Buscar por logradouro, cidade ou CEP…"
+    ctaLabel="Novo endereço"
+    ctaTestId="botao-novo-endereco"
+    (queryChange)="busca.set($event)"
+    (cta)="abrirFormulario()"></app-search-toolbar>
 
-      <tr mat-header-row *matHeaderRowDef="colunas"></tr>
-      <tr mat-row *matRowDef="let row; columns: colunas;" [attr.data-testid]="'linha-endereco-' + row.id"></tr>
+  @if (carregando()) {
+    <div class="p-12 flex justify-center">
+      <span data-testid="loader-enderecos" class="inline-block w-6 h-6 border-2 rounded-full animate-spin" style="border-color: var(--border); border-top-color: var(--primary)"></span>
+    </div>
+  } @else if (enderecos().length === 0) {
+    <div data-testid="estado-vazio-enderecos">
+      <app-empty-state
+        titulo="Nenhum endereço ainda"
+        sub="Cadastre o primeiro para começar"
+        acaoLabel="+ Adicionar endereço"
+        acaoTestId="botao-primeiro-endereco"
+        (acao)="abrirFormulario()">
+        <span slot="icon"><app-icon-map-pin [size]="22"></app-icon-map-pin></span>
+      </app-empty-state>
+    </div>
+  } @else if (filtrados().length === 0) {
+    <div class="p-12 text-center text-sm" style="color: var(--text-3)">Nenhum endereço corresponde a "{{ busca() }}"</div>
+  } @else {
+    <table data-testid="tabela-enderecos" class="w-full text-sm">
+      <thead style="background: var(--bg-2); color: var(--text-3)">
+        <tr class="text-[10px] uppercase tracking-wider">
+          <th class="text-left px-4 py-2.5 font-semibold">CEP</th>
+          <th class="text-left px-4 py-2.5 font-semibold">Logradouro</th>
+          <th class="text-left px-4 py-2.5 font-semibold hidden md:table-cell">Bairro</th>
+          <th class="text-left px-4 py-2.5 font-semibold">Cidade</th>
+          <th class="text-left px-4 py-2.5 font-semibold">UF</th>
+          <th class="text-right px-4 py-2.5 font-semibold w-20"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of filtrados(); track e.id) {
+          <tr [attr.data-testid]="'linha-endereco-' + e.id" class="border-t hover:bg-white/[0.02]" style="border-color: var(--border-soft)">
+            <td data-testid="coluna-cep-endereco" class="px-4 py-3 font-mono text-xs" style="color: var(--text-1)">{{ e.cep }}</td>
+            <td data-testid="coluna-logradouro-endereco" class="px-4 py-3" style="color: var(--text-1)">{{ e.logradouro }}{{ e.numero ? ', ' + e.numero : '' }}</td>
+            <td data-testid="coluna-bairro-endereco" class="px-4 py-3 hidden md:table-cell" style="color: var(--text-2)">{{ e.bairro }}</td>
+            <td data-testid="coluna-cidade-endereco" class="px-4 py-3" style="color: var(--text-2)">{{ e.cidade }}</td>
+            <td data-testid="coluna-estado-endereco" class="px-4 py-3" style="color: var(--text-2)">{{ e.estado }}</td>
+            <td class="px-4 py-3 text-right">
+              <span class="flex gap-1 justify-end">
+                <button type="button" (click)="abrirFormulario(e)" [attr.data-testid]="'botao-editar-endereco-' + e.id" class="p-1 rounded hover:bg-white/5" style="color: var(--text-3)" title="Editar">
+                  <app-icon-edit [size]="14"></app-icon-edit>
+                </button>
+                <button type="button" (click)="deletar(e.id)" [attr.data-testid]="'botao-deletar-endereco-' + e.id" class="p-1 rounded hover:bg-red-500/10" style="color: var(--text-3)" title="Excluir">
+                  <app-icon-trash [size]="14"></app-icon-trash>
+                </button>
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
     </table>
 
-    <mat-paginator
-      [length]="total()"
-      [pageSize]="tamanho"
-      [pageSizeOptions]="[5, 10, 25]"
-      (page)="mudarPagina($event)"
-      showFirstLastButtons
-      data-testid="paginador-enderecos">
-    </mat-paginator>
-  </mat-card>
-}
+    <div data-testid="paginador-enderecos">
+      <app-pagination [page]="page()" [tamanho]="tamanho" [total]="total()" (mudou)="mudarPagina($event)"></app-pagination>
+    </div>
+  }
+</div>
