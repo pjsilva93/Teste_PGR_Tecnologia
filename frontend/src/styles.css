@@ -103,3 +103,39 @@ html, body {
     scroll-behavior: auto !important;
   }
 }
+
+/* === NAV-ITEM — sidebar navigation links === */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--motion-fast), color var(--motion-fast);
+  position: relative;
+}
+.nav-item:hover { background: var(--bg-2); color: var(--text-1); }
+.nav-item.active-link {
+  background: rgba(99, 102, 241, 0.12);
+  color: white;
+}
+.nav-item.active-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 16px;
+  background: var(--primary);
+  border-radius: 2px;
+}
+.nav-item app-icon-dashboard, .nav-item app-icon-user, .nav-item app-icon-map-pin,
+.nav-item app-icon-users, .nav-item app-icon-clock, .nav-item app-icon-logout { opacity: 0.7; }
+.nav-item.active-link app-icon-dashboard, .nav-item.active-link app-icon-user,
+.nav-item.active-link app-icon-map-pin, .nav-item.active-link app-icon-users,
+.nav-item.active-link app-icon-clock { opacity: 1; color: var(--primary-2); }

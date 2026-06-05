@@ -1,35 +1,31 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatListModule } from '@angular/material/list';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatDividerModule } from '@angular/material/divider';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
+import { LogoComponent } from '../../shared/ui/logo/logo.component';
+import { AvatarComponent } from '../../shared/ui/avatar/avatar.component';
+import {
+  IconDashboardComponent, IconUserComponent, IconMapPinComponent,
+  IconUsersComponent, IconClockComponent, IconMenuComponent, IconLogoutComponent
+} from '../../shared/icons';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule, RouterOutlet, RouterLink, RouterLinkActive,
-    MatSidenavModule, MatToolbarModule, MatListModule,
-    MatIconModule, MatButtonModule, MatMenuModule, MatDividerModule
+    LogoComponent, AvatarComponent,
+    IconDashboardComponent, IconUserComponent, IconMapPinComponent,
+    IconUsersComponent, IconClockComponent, IconMenuComponent, IconLogoutComponent
   ],
-  templateUrl: './shell.component.html',
-  styleUrl: './shell.component.scss'
+  templateUrl: './shell.component.html'
 })
 export class ShellComponent {
   readonly auth = inject(AuthService);
-  private readonly bp = inject(BreakpointObserver);
+  readonly drawerOpen = signal(false);
 
-  readonly isMobile = toSignal(
-    this.bp.observe(Breakpoints.Handset).pipe(map(r => r.matches)),
-    { initialValue: false }
-  );
+  toggleDrawer() { this.drawerOpen.update(v => !v); }
+  fecharDrawer() { this.drawerOpen.set(false); }
+  sair() { this.auth.sair(); }
 }

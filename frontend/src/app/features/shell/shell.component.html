@@ -1,67 +1,106 @@
-<mat-sidenav-container class="sidenav-container">
-  <mat-sidenav
-    #sidenav
-    [mode]="isMobile() ? 'over' : 'side'"
-    [opened]="!isMobile()"
-    class="sidenav">
+<div class="flex h-screen overflow-hidden" style="background: var(--bg-0)">
 
-    <div class="sidenav-header">
-      <mat-icon>business</mat-icon>
-      <span>PGR Tecnologia</span>
+  <!-- Sidebar (desktop) -->
+  <aside
+    class="hidden md:flex flex-col w-60 border-r"
+    style="background: var(--bg-1); border-color: var(--border-soft)">
+
+    <div class="px-4 pt-5 pb-6">
+      <app-logo variant="sidebar"></app-logo>
     </div>
 
-    <mat-nav-list>
-      <a mat-list-item routerLink="/app/dashboard" routerLinkActive="active-link" data-testid="menu-dashboard">
-        <mat-icon matListItemIcon>dashboard</mat-icon>
-        <span matListItemTitle>Dashboard</span>
+    <nav class="flex-1 px-2 flex flex-col gap-1 overflow-y-auto">
+      <div class="text-[10px] uppercase tracking-wider font-semibold px-3 pt-3 pb-1.5" style="color: var(--text-3)">
+        Principal
+      </div>
+      <a routerLink="/app/dashboard" routerLinkActive="active-link" class="nav-item" data-testid="menu-dashboard">
+        <app-icon-dashboard [size]="16"></app-icon-dashboard><span>Dashboard</span>
       </a>
-      <a mat-list-item routerLink="/app/minha-conta" routerLinkActive="active-link" data-testid="menu-minha-conta">
-        <mat-icon matListItemIcon>person</mat-icon>
-        <span matListItemTitle>Minha Conta</span>
+      <a routerLink="/app/minha-conta" routerLinkActive="active-link" class="nav-item" data-testid="menu-minha-conta">
+        <app-icon-user [size]="16"></app-icon-user><span>Minha Conta</span>
       </a>
-      <a mat-list-item routerLink="/app/enderecos" routerLinkActive="active-link" data-testid="menu-enderecos">
-        <mat-icon matListItemIcon>location_on</mat-icon>
-        <span matListItemTitle>Endereços</span>
+      <a routerLink="/app/enderecos" routerLinkActive="active-link" class="nav-item" data-testid="menu-enderecos">
+        <app-icon-map-pin [size]="16"></app-icon-map-pin><span>Endereços</span>
       </a>
+
       @if (auth.isAdmin()) {
-        <mat-divider></mat-divider>
-        <a mat-list-item routerLink="/app/usuarios" routerLinkActive="active-link" data-testid="menu-usuarios">
-          <mat-icon matListItemIcon>group</mat-icon>
-          <span matListItemTitle>Usuários</span>
+        <div class="text-[10px] uppercase tracking-wider font-semibold px-3 pt-4 pb-1.5" style="color: var(--text-3)">
+          Administração
+        </div>
+        <a routerLink="/app/usuarios" routerLinkActive="active-link" class="nav-item" data-testid="menu-usuarios">
+          <app-icon-users [size]="16"></app-icon-users><span>Usuários</span>
         </a>
-        <a mat-list-item routerLink="/app/auditoria" routerLinkActive="active-link" data-testid="menu-auditoria">
-          <mat-icon matListItemIcon>history</mat-icon>
-          <span matListItemTitle>Auditoria</span>
+        <a routerLink="/app/auditoria" routerLinkActive="active-link" class="nav-item" data-testid="menu-auditoria">
+          <app-icon-clock [size]="16"></app-icon-clock><span>Auditoria</span>
         </a>
       }
-    </mat-nav-list>
-  </mat-sidenav>
+    </nav>
 
-  <mat-sidenav-content>
-    <mat-toolbar color="primary">
-      @if (isMobile()) {
-        <button mat-icon-button aria-label="Abrir navegação" (click)="sidenav.toggle()">
-          <mat-icon>menu</mat-icon>
-        </button>
-      }
-      <span class="toolbar-spacer"></span>
-      <button mat-icon-button aria-label="Abrir menu do usuário" [matMenuTriggerFor]="userMenu" data-testid="botao-menu-usuario">
-        <mat-icon>account_circle</mat-icon>
+    <div class="p-3 mt-auto border-t flex items-center gap-2" style="border-color: var(--border-soft)" data-testid="botao-menu-usuario">
+      <app-avatar [nome]="auth.usuario()?.nome ?? '?'" [size]="32"></app-avatar>
+      <div class="flex-1 min-w-0">
+        <div class="text-xs font-medium truncate" style="color: var(--text-1)" data-testid="saudacao-usuario">{{ auth.usuario()?.nome }}</div>
+        <div class="text-[10px] truncate" style="color: var(--text-3)">{{ auth.usuario()?.email }}</div>
+      </div>
+      <button type="button" (click)="sair()"
+              class="p-1.5 rounded-md transition-colors"
+              style="color: var(--text-3)"
+              title="Sair"
+              data-testid="botao-sair">
+        <app-icon-logout [size]="16"></app-icon-logout>
       </button>
-      <mat-menu #userMenu="matMenu">
-        <div class="user-menu-header" data-testid="saudacao-usuario">{{ auth.usuario()?.nome }}</div>
-        <button mat-menu-item routerLink="/app/minha-conta" data-testid="item-minha-conta">
-          <mat-icon>person</mat-icon> Minha Conta
-        </button>
-        <mat-divider></mat-divider>
-        <button mat-menu-item (click)="auth.sair()" data-testid="botao-sair">
-          <mat-icon>logout</mat-icon> Sair
-        </button>
-      </mat-menu>
-    </mat-toolbar>
+    </div>
+  </aside>
 
-    <main class="content">
+  <!-- Drawer mobile -->
+  @if (drawerOpen()) {
+    <div class="md:hidden fixed inset-0 z-40" style="background: rgba(0,0,0,0.6)" (click)="fecharDrawer()"></div>
+    <aside class="md:hidden fixed inset-y-0 left-0 z-50 w-60 flex flex-col border-r"
+           style="background: var(--bg-1); border-color: var(--border-soft)">
+      <div class="px-4 pt-5 pb-6 flex justify-between items-center">
+        <app-logo variant="sidebar"></app-logo>
+        <button (click)="fecharDrawer()" class="p-1" style="color: var(--text-3)">
+          ✕
+        </button>
+      </div>
+      <nav class="flex-1 px-2 flex flex-col gap-1 overflow-y-auto" (click)="fecharDrawer()">
+        <a routerLink="/app/dashboard" routerLinkActive="active-link" class="nav-item">
+          <app-icon-dashboard [size]="16"></app-icon-dashboard><span>Dashboard</span>
+        </a>
+        <a routerLink="/app/minha-conta" routerLinkActive="active-link" class="nav-item">
+          <app-icon-user [size]="16"></app-icon-user><span>Minha Conta</span>
+        </a>
+        <a routerLink="/app/enderecos" routerLinkActive="active-link" class="nav-item">
+          <app-icon-map-pin [size]="16"></app-icon-map-pin><span>Endereços</span>
+        </a>
+        @if (auth.isAdmin()) {
+          <a routerLink="/app/usuarios" routerLinkActive="active-link" class="nav-item">
+            <app-icon-users [size]="16"></app-icon-users><span>Usuários</span>
+          </a>
+          <a routerLink="/app/auditoria" routerLinkActive="active-link" class="nav-item">
+            <app-icon-clock [size]="16"></app-icon-clock><span>Auditoria</span>
+          </a>
+        }
+      </nav>
+      <button (click)="sair()" class="m-3 px-3 py-2 rounded-md text-sm flex items-center gap-2"
+              style="background: var(--bg-2); color: var(--text-1)">
+        <app-icon-logout [size]="16"></app-icon-logout> Sair
+      </button>
+    </aside>
+  }
+
+  <!-- Conteúdo -->
+  <main class="flex-1 overflow-y-auto">
+    <!-- Topbar mobile -->
+    <header class="md:hidden flex items-center px-4 py-3 border-b" style="border-color: var(--border-soft); background: var(--bg-1)">
+      <button (click)="toggleDrawer()" class="p-1.5 rounded-md" style="color: var(--text-1)">
+        <app-icon-menu [size]="20"></app-icon-menu>
+      </button>
+      <div class="ml-3"><app-logo variant="sidebar"></app-logo></div>
+    </header>
+
+    <div class="px-6 py-6 md:px-8 md:py-8 max-w-[1280px] mx-auto">
       <router-outlet></router-outlet>
-    </main>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+    </div>
+  </main>
+</div>
