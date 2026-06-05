@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, signal, OnInit, Inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
 import { debounceTime, distinctUntilChanged, filter, switchMap } from 'rxjs';
 import { EnderecoService } from '../../../core/services/endereco.service';
 import { Endereco } from '../../../core/models/endereco.model';
@@ -11,15 +11,14 @@ import { IconXComponent } from '../../../shared/icons';
   selector: 'app-endereco-form-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, IconXComponent],
+  imports: [CommonModule, ReactiveFormsModule, IconXComponent],
   templateUrl: './endereco-form-dialog.component.html'
 })
 export class EnderecoFormDialogComponent implements OnInit {
   private readonly enderecoService = inject(EnderecoService);
   private readonly fb = inject(FormBuilder);
-  readonly dialogRef = inject(MatDialogRef<EnderecoFormDialogComponent>);
-
-  constructor(@Inject(MAT_DIALOG_DATA) readonly data: { endereco?: Endereco }) {}
+  readonly dialogRef = inject(DialogRef<boolean, EnderecoFormDialogComponent>);
+  readonly data = inject<{ usuarioId: string; endereco?: Endereco }>(DIALOG_DATA);
 
   readonly form = this.fb.group({
     cep: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],

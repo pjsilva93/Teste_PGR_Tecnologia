@@ -221,3 +221,9 @@ html, body {
   gap: 6px;
 }
 .ui-btn-danger:hover { background: rgba(239,68,68,0.18); }
+
+/* === CDK DIALOG — overlay pane sizing for EnderecoFormDialog === */
+.pgr-dialog-pane {
+  max-width: 480px;
+  width: 90vw;
+}

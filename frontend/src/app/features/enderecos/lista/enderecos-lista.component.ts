@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { AuthService } from '../../../core/services/auth.service';
 import { EnderecoService } from '../../../core/services/endereco.service';
 import { Endereco } from '../../../core/models/endereco.model';
@@ -30,7 +30,7 @@ import { IconTrashComponent, IconEditComponent, IconMapPinComponent } from '../.
 export class EnderecosListaComponent implements OnInit {
   private readonly service = inject(EnderecoService);
   private readonly auth = inject(AuthService);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(Dialog);
 
   readonly enderecos = signal<Endereco[]>([]);
   readonly carregando = signal(true);
@@ -72,11 +72,11 @@ export class EnderecosListaComponent implements OnInit {
   }
 
   abrirFormulario(endereco?: Endereco): void {
-    const ref = this.dialog.open(EnderecoFormDialogComponent, {
-      width: '480px',
+    const ref = this.dialog.open<boolean>(EnderecoFormDialogComponent, {
       data: { usuarioId: this.auth.usuario()?.id, endereco },
+      panelClass: 'pgr-dialog-pane',
     });
-    ref.afterClosed().subscribe((r) => {
+    ref.closed.subscribe((r) => {
       if (r) this.carregar();
     });
   }
