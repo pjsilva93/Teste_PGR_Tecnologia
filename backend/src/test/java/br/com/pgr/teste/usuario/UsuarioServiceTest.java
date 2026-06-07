@@ -107,7 +107,7 @@ class UsuarioServiceTest {
         assertThatThrownBy(
                         () ->
                                 service.atualizarProprio(
-                                        id, new AtualizarUsuarioRequest(null, "outro@pgr.com.br")))
+                                        id, new AtualizarUsuarioRequest(null, "outro@pgr.com.br", null)))
                 .isInstanceOf(NegocioException.class)
                 .satisfies(
                         e ->

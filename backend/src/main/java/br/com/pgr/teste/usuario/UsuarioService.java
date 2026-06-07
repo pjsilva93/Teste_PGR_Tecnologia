@@ -64,6 +64,9 @@ public class UsuarioService {
             throw new NegocioException("Email já em uso", HttpStatus.CONFLICT);
         }
         mapper.atualizarEntidade(u, req);
+        if (req.senha() != null && !req.senha().isBlank()) {
+            u.setSenhaHash(passwordEncoder.encode(req.senha()));
+        }
         Usuario salvo = repository.save(u);
         return mapper.paraResposta(salvo);
     }
