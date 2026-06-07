@@ -1,68 +1,36 @@
-.pgr-loader {
-  margin: 60px auto;
-  display: block;
-}
-
-.pgr-list-card {
-  padding: 0 !important;
-  overflow: hidden;
-}
-
-.pgr-list-table {
-  width: 100%;
-
-  th.mat-mdc-header-cell {
-    background: var(--mat-sys-surface-container-high);
-    color: var(--mat-sys-on-surface-variant);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    font-weight: 600;
-  }
-
-  tr.mat-mdc-row {
-    transition: background var(--pgr-motion-fast);
-
-    &:hover {
-      background: var(--mat-sys-surface-container-low);
-    }
-  }
-}
-
-.pgr-list-table__nome {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
+// Estilos de toolbar/loader/card/table/empty vêm de .pgr-list-* globais (src/styles.scss).
+// Aqui ficam apenas estilos específicos de usuários (chip de papel e status dot).
 .pgr-chip {
   font-size: 11px !important;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   border: 1px solid var(--mat-sys-outline-variant);
 
   &.admin {
-    background: rgba(168, 85, 247, 0.18) !important;
-    color: #D8B4FE !important;
-    border-color: rgba(168, 85, 247, 0.45);
+    background: var(--mat-sys-tertiary-container) !important;
+    color: var(--mat-sys-on-tertiary-container) !important;
+    border-color: var(--mat-sys-tertiary);
   }
 }
 
 .pgr-status {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 12px;
+  font-weight: 500;
 }
 
 .pgr-status__dot {
-  width: 7px;
-  height: 7px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--pgr-ok);
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18), 0 0 10px rgba(16, 185, 129, 0.55);
 }
 
 .pgr-status.off .pgr-status__dot {
   background: var(--mat-sys-error);
-  box-shadow: none;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
 }

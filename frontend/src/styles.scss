@@ -121,3 +121,238 @@ body {
 
 // Utility class for clearable spacing
 .w-full { width: 100%; }
+
+// ============================================================================
+// LISTAS CRUD COMPARTILHADAS — padrão único para usuários/endereços/vínculos
+// ============================================================================
+// Os 3 componentes usam exatamente estas classes; estilos específicos (chips,
+// status dot, filtros, etc.) ficam no SCSS do próprio componente.
+.pgr-list-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+
+  app-page-header {
+    flex: 1;
+    min-width: 200px;
+  }
+}
+
+.pgr-loader {
+  margin: 60px auto;
+  display: block;
+}
+
+.pgr-list-card {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.pgr-list-table {
+  width: 100%;
+
+  th.mat-mdc-header-cell {
+    background: var(--mat-sys-surface-container-high);
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+  }
+
+  tr.mat-mdc-row {
+    transition: background var(--pgr-motion-fast);
+
+    &:hover {
+      background: var(--mat-sys-surface-container-low);
+    }
+  }
+
+  &__nome {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.pgr-empty-card {
+  padding: 0 !important;
+}
+
+.pgr-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 56px 24px;
+  gap: 10px;
+
+  &__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mat-sys-on-surface);
+    margin: 0;
+  }
+
+  &__sub {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+// ============================================================================
+// DIALOG PADRÃO (.pgr-dialog-panel) — compartilhado por todos os popups de cadastro
+// ============================================================================
+// Aplicado via `panelClass: 'pgr-dialog-panel'` no MAT_DIALOG_DEFAULT_OPTIONS.
+// Cada dialog usa estas classes no template:
+//   .pgr-dialog__header, .pgr-dialog__content, .pgr-dialog__form,
+//   .pgr-dialog__section, .pgr-dialog__section-title, .pgr-dialog__row,
+//   .pgr-dialog__actions, .pgr-dialog__hint
+.pgr-dialog-panel {
+  .mat-mdc-dialog-container,
+  .mdc-dialog__surface {
+    border-radius: 16px;
+    overflow: hidden;
+  }
+}
+
+.pgr-dialog__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--mat-sys-on-surface);
+  }
+}
+
+.pgr-dialog__content {
+  padding: 0 24px 8px !important;
+  display: block;
+}
+
+.pgr-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.pgr-dialog__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  & + & {
+    margin-top: 4px;
+  }
+}
+
+.pgr-dialog__section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--mat-sys-outline-variant);
+  }
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: var(--mat-sys-tertiary);
+  }
+}
+
+.pgr-dialog__row {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 16px;
+}
+
+.pgr-dialog__row--cidade {
+  grid-template-columns: 2fr 1fr;
+}
+
+.pgr-dialog__hint {
+  margin: 0 0 4px;
+  padding: 12px 14px;
+  background: var(--mat-sys-surface-container-high);
+  border-left: 3px solid var(--mat-sys-tertiary);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.pgr-dialog__actions {
+  padding: 16px 24px !important;
+  margin: 0 !important;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+// Botão primário do dialog: spinner permanece à esquerda do texto durante o save
+.pgr-dialog__btn-save {
+  min-width: 132px;
+
+  .pgr-dialog__btn-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// Responsividade: em telas pequenas o dialog respeita 92vw (default global)
+@media (max-width: 600px) {
+  .pgr-dialog__header { padding: 16px 20px 8px; }
+  .pgr-dialog__content { padding: 0 20px 4px !important; }
+  .pgr-dialog__actions { padding: 12px 20px !important; }
+  .pgr-dialog__row,
+  .pgr-dialog__row--cidade {
+    grid-template-columns: 1fr;
+  }
+}

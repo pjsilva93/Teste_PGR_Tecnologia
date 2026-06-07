@@ -1,45 +1,66 @@
 <div class="pgr-dialog__header">
-  <h2 mat-dialog-title data-testid="titulo-form-vinculo">Novo Vínculo</h2>
+  <h2 mat-dialog-title data-testid="titulo-form-vinculo">{{ isEdicao() ? 'Editar Vínculo' : 'Novo Vínculo' }}</h2>
   <button mat-icon-button mat-dialog-close aria-label="Fechar">
     <mat-icon>close</mat-icon>
   </button>
 </div>
 
 <mat-dialog-content class="pgr-dialog__content">
+  <p class="pgr-dialog__hint">
+    @if (isEdicao()) {
+      Troque o endereço associado ao usuário. O vínculo antigo será desfeito automaticamente.
+    } @else {
+      Selecione um usuário e um endereço para criar o vínculo. Digite ao menos 2 caracteres para usar o autocomplete.
+    }
+  </p>
+
   <form class="pgr-dialog__form">
-    <mat-form-field appearance="outline">
-      <mat-label>Usuário</mat-label>
-      <input
-        matInput
-        [matAutocomplete]="autoUsuario"
-        [formControl]="usuarioControl"
-        placeholder="Digite ao menos 2 caracteres..."
-        data-testid="campo-usuario-vinculo" />
-      @if (carregandoUsuarios()) {
-        <mat-spinner matSuffix diameter="18"></mat-spinner>
-      }
-      <mat-autocomplete #autoUsuario="matAutocomplete" [displayWith]="displayUsuario">
-        @for (u of usuariosFiltrados(); track u.id) {
-          <mat-option [value]="u">
-            <div class="pgr-auto-option">
-              <strong>{{ u.nome }}</strong>
-              <small>{{ u.email }}</small>
-            </div>
-          </mat-option>
+    @if (isEdicao()) {
+      <div class="pgr-vinculo__usuario-fixo" data-testid="vinculo-usuario-fixo">
+        <app-avatar [nome]="data.vinculo!.usuarioNome" [size]="40"></app-avatar>
+        <div class="pgr-vinculo__usuario-info">
+          <strong>{{ data.vinculo!.usuarioNome }}</strong>
+          <small>{{ data.vinculo!.usuarioEmail }}</small>
+        </div>
+        <mat-icon class="pgr-vinculo__lock" title="Usuário não editável">lock</mat-icon>
+      </div>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label>Usuário</mat-label>
+        <mat-icon matPrefix>person</mat-icon>
+        <input
+          matInput
+          [matAutocomplete]="autoUsuario"
+          [formControl]="usuarioControl"
+          placeholder="Busque por nome ou e-mail"
+          data-testid="campo-usuario-vinculo" />
+        @if (carregandoUsuarios()) {
+          <mat-spinner matSuffix diameter="18"></mat-spinner>
         }
-        @if (!carregandoUsuarios() && usuariosFiltrados().length === 0) {
-          <mat-option disabled>Nenhum usuário encontrado</mat-option>
-        }
-      </mat-autocomplete>
-    </mat-form-field>
+        <mat-autocomplete #autoUsuario="matAutocomplete" [displayWith]="displayUsuario">
+          @for (u of usuariosFiltrados(); track u.id) {
+            <mat-option [value]="u">
+              <div class="pgr-auto-option">
+                <strong>{{ u.nome }}</strong>
+                <small>{{ u.email }}</small>
+              </div>
+            </mat-option>
+          }
+          @if (!carregandoUsuarios() && usuariosFiltrados().length === 0) {
+            <mat-option disabled>Nenhum usuário encontrado</mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+    }
 
     <mat-form-field appearance="outline">
       <mat-label>Endereço</mat-label>
+      <mat-icon matPrefix>location_on</mat-icon>
       <input
         matInput
         [matAutocomplete]="autoEndereco"
         [formControl]="enderecoControl"
-        placeholder="Busque por CEP, logradouro ou cidade..."
+        placeholder="Busque por CEP, logradouro ou cidade"
         data-testid="campo-endereco-vinculo" />
       @if (carregandoEnderecos()) {
         <mat-spinner matSuffix diameter="18"></mat-spinner>
@@ -58,9 +79,21 @@
 
 <mat-dialog-actions class="pgr-dialog__actions" align="end">
   <button mat-button mat-dialog-close data-testid="botao-cancelar-vinculo">Cancelar</button>
-  <button mat-raised-button color="primary" (click)="salvar()" [disabled]="!podeVincular()" data-testid="botao-salvar-vinculo">
-    @if (salvando()) {
-      <mat-spinner diameter="18"></mat-spinner>
-    } @else { Vincular }
+  <button
+    mat-flat-button
+    color="primary"
+    class="pgr-dialog__btn-save"
+    (click)="salvar()"
+    [disabled]="!podeSalvar()"
+    data-testid="botao-salvar-vinculo">
+    <span class="pgr-dialog__btn-content">
+      @if (salvando()) {
+        <mat-spinner diameter="16"></mat-spinner>
+        <span>{{ isEdicao() ? 'Atualizando…' : 'Vinculando…' }}</span>
+      } @else {
+        <mat-icon>{{ isEdicao() ? 'sync_alt' : 'link' }}</mat-icon>
+        <span>{{ isEdicao() ? 'Atualizar' : 'Vincular' }}</span>
+      }
+    </span>
   </button>
 </mat-dialog-actions>

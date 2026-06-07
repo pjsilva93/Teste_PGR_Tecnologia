@@ -7,48 +7,71 @@
 
 <mat-dialog-content class="pgr-dialog__content">
   <form [formGroup]="form" class="pgr-dialog__form">
-    <mat-form-field appearance="outline">
-      <mat-label>Nome</mat-label>
-      <input matInput formControlName="nome" data-testid="campo-nome-usuario" />
-      @if (form.get('nome')?.hasError('minlength')) {
-        <mat-error>Mínimo 2 caracteres</mat-error>
-      }
-    </mat-form-field>
+    <section class="pgr-dialog__section">
+      <h3 class="pgr-dialog__section-title"><mat-icon>person</mat-icon> Identificação</h3>
 
-    <mat-form-field appearance="outline">
-      <mat-label>E-mail</mat-label>
-      <input matInput type="email" formControlName="email" data-testid="campo-email-usuario" />
-      @if (form.get('email')?.hasError('email')) {
-        <mat-error>E-mail inválido</mat-error>
-      }
-    </mat-form-field>
-
-    @if (!isEdicao()) {
       <mat-form-field appearance="outline">
-        <mat-label>Senha</mat-label>
+        <mat-label>Nome</mat-label>
+        <mat-icon matPrefix>person</mat-icon>
+        <input matInput formControlName="nome" data-testid="campo-nome-usuario" />
+        @if (form.get('nome')?.hasError('minlength')) {
+          <mat-error>Mínimo 2 caracteres</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>E-mail</mat-label>
+        <mat-icon matPrefix>mail</mat-icon>
+        <input matInput type="email" formControlName="email" data-testid="campo-email-usuario" />
+        @if (form.get('email')?.hasError('email')) {
+          <mat-error>E-mail inválido</mat-error>
+        }
+      </mat-form-field>
+    </section>
+
+    <section class="pgr-dialog__section">
+      <h3 class="pgr-dialog__section-title"><mat-icon>shield</mat-icon> Acesso</h3>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ isEdicao() ? 'Nova senha (opcional)' : 'Senha' }}</mat-label>
+        <mat-icon matPrefix>lock</mat-icon>
         <input matInput type="password" formControlName="senha" autocomplete="new-password" data-testid="campo-senha-usuario" />
+        <mat-hint>{{ isEdicao() ? 'Deixe em branco para manter a senha atual' : 'Mínimo 8 caracteres, incluindo maiúscula, minúscula e especial' }}</mat-hint>
         @if (form.get('senha')?.hasError('minlength')) {
           <mat-error>Mínimo 8 caracteres</mat-error>
         }
       </mat-form-field>
-    }
 
-    <mat-form-field appearance="outline">
-      <mat-label>Papel</mat-label>
-      <mat-select formControlName="papel" data-testid="campo-papel-usuario">
-        @for (p of papeis; track p) {
-          <mat-option [value]="p">{{ p }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Papel</mat-label>
+        <mat-icon matPrefix>badge</mat-icon>
+        <mat-select formControlName="papel" data-testid="campo-papel-usuario">
+          @for (p of papeis; track p) {
+            <mat-option [value]="p">{{ p === 'ADMIN' ? 'Administrador' : 'Usuário comum' }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </section>
   </form>
 </mat-dialog-content>
 
 <mat-dialog-actions class="pgr-dialog__actions" align="end">
   <button mat-button mat-dialog-close data-testid="botao-cancelar-usuario">Cancelar</button>
-  <button mat-raised-button color="primary" (click)="salvar()" [disabled]="form.invalid || salvando()" data-testid="botao-salvar-usuario">
-    @if (salvando()) {
-      <mat-spinner diameter="18" data-testid="loader-salvar-usuario"></mat-spinner>
-    } @else { Salvar }
+  <button
+    mat-flat-button
+    color="primary"
+    class="pgr-dialog__btn-save"
+    (click)="salvar()"
+    [disabled]="form.invalid || salvando()"
+    data-testid="botao-salvar-usuario">
+    <span class="pgr-dialog__btn-content">
+      @if (salvando()) {
+        <mat-spinner diameter="16" data-testid="loader-salvar-usuario"></mat-spinner>
+        <span>Salvando…</span>
+      } @else {
+        <mat-icon>check</mat-icon>
+        <span>Salvar</span>
+      }
+    </span>
   </button>
 </mat-dialog-actions>

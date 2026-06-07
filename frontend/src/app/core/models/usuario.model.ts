@@ -21,6 +21,7 @@ export interface AtualizarUsuarioRequest {
   nome?: string;
   email?: string;
   papel?: Papel;
+  senha?: string;
 }
 
 export interface UsuarioBuscaResposta {

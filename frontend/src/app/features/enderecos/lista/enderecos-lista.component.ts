@@ -10,6 +10,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { EnderecoService } from '../../../core/services/endereco.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ConfirmService } from '../../../core/services/confirm.service';
 import { Endereco } from '../../../core/models/endereco.model';
 import { EnderecoFormDialogComponent } from '../form/endereco-form-dialog.component';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
@@ -30,6 +31,7 @@ export class EnderecosListaComponent implements OnInit {
   private readonly enderecoService = inject(EnderecoService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly confirmService = inject(ConfirmService);
   readonly auth = inject(AuthService);
 
   readonly colunas = ['cep', 'logradouro', 'numero', 'cidade', 'estado', 'acoes'];
@@ -69,23 +71,27 @@ export class EnderecosListaComponent implements OnInit {
   }
 
   abrirFormulario(endereco?: Endereco): void {
-    const ref = this.dialog.open(EnderecoFormDialogComponent, {
-      width: '600px',
-      data: { endereco }
-    });
+    const ref = this.dialog.open(EnderecoFormDialogComponent, { data: { endereco } });
     ref.afterClosed().subscribe(result => {
       if (result) this.carregar();
     });
   }
 
   deletar(id: string): void {
-    if (!confirm('Confirma exclusão do endereço?')) return;
-    this.enderecoService.deletar(id).subscribe({
-      next: () => {
-        this.snackBar.open('Endereço removido!', 'Fechar', { duration: 3000 });
-        this.carregar();
-      },
-      error: err => this.snackBar.open(err.error?.mensagem ?? err.error?.message ?? 'Erro ao remover', 'Fechar', { duration: 4000 })
+    this.confirmService.confirmar({
+      titulo: 'Remover endereço',
+      mensagem: 'Tem certeza que deseja remover este endereço? Vínculos com usuários também serão desfeitos.',
+      textoConfirmar: 'Remover',
+      destrutivo: true
+    }).subscribe(ok => {
+      if (!ok) return;
+      this.enderecoService.deletar(id).subscribe({
+        next: () => {
+          this.snackBar.open('Endereço removido!', 'Fechar', { duration: 3000 });
+          this.carregar();
+        },
+        error: err => this.snackBar.open(err.error?.mensagem ?? err.error?.message ?? 'Erro ao remover', 'Fechar', { duration: 4000 })
+      });
     });
   }
 }

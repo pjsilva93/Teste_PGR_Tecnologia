@@ -48,7 +48,8 @@ export class UsuarioFormDialogComponent implements OnInit {
       this.isEdicao.set(true);
       const u = this.data.usuario;
       this.form.patchValue({ nome: u.nome, email: u.email, papel: u.papel });
-      this.form.get('senha')!.clearValidators();
+      // Em edição, a senha é opcional — só envia se for preenchida; mínimo 8 quando vier.
+      this.form.get('senha')!.setValidators([Validators.minLength(8)]);
       this.form.get('senha')!.updateValueAndValidity();
     }
   }
@@ -62,7 +63,8 @@ export class UsuarioFormDialogComponent implements OnInit {
       ? this.usuarioService.atualizar(this.data.usuario!.id, {
           nome: raw.nome ?? undefined,
           email: raw.email ?? undefined,
-          papel: raw.papel ?? undefined
+          papel: raw.papel ?? undefined,
+          senha: raw.senha ? raw.senha : undefined
         })
       : this.usuarioService.criar({
           nome: raw.nome!,

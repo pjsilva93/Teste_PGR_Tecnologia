@@ -1,4 +1,33 @@
+// Estilos de toolbar/loader/card/table/empty vêm de .pgr-list-* globais (src/styles.scss).
+// Aqui ficam apenas: filtros discretos acima da tabela, pilha nome+email no avatar
+// e a opção do autocomplete.
 .pgr-cell-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+
+  small {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 11px;
+  }
+}
+
+.pgr-vinculos-filtros {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pgr-vinculos-filtros__campo {
+  margin: 0;
+}
+
+.pgr-auto-option {
   display: flex;
   flex-direction: column;
   line-height: 1.2;

@@ -10,6 +10,7 @@ import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { UsuarioService } from '../../../core/services/usuario.service';
+import { ConfirmService } from '../../../core/services/confirm.service';
 import { Usuario } from '../../../core/models/usuario.model';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
@@ -32,6 +33,7 @@ export class UsuariosListaComponent implements OnInit {
   private readonly usuarioService = inject(UsuarioService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
+  private readonly confirmService = inject(ConfirmService);
 
   readonly colunas = ['nome', 'email', 'papel', 'ativo', 'criadoEm', 'acoes'];
   readonly usuarios = signal<Usuario[]>([]);
@@ -63,29 +65,30 @@ export class UsuariosListaComponent implements OnInit {
   }
 
   novo(): void {
-    const ref = this.dialog.open(UsuarioFormDialogComponent, {
-      data: {},
-      width: '480px'
-    });
+    const ref = this.dialog.open(UsuarioFormDialogComponent, { data: {} });
     ref.afterClosed().subscribe(salvou => { if (salvou) this.carregar(); });
   }
 
   editar(usuario: Usuario): void {
-    const ref = this.dialog.open(UsuarioFormDialogComponent, {
-      data: { usuario },
-      width: '480px'
-    });
+    const ref = this.dialog.open(UsuarioFormDialogComponent, { data: { usuario } });
     ref.afterClosed().subscribe(salvou => { if (salvou) this.carregar(); });
   }
 
   deletar(id: string, nome: string): void {
-    if (!confirm(`Confirma exclusão do usuário "${nome}"?`)) return;
-    this.usuarioService.deletar(id).subscribe({
-      next: () => {
-        this.snackBar.open('Usuário removido!', 'Fechar', { duration: 3000 });
-        this.carregar();
-      },
-      error: err => this.snackBar.open(err.error?.mensagem ?? err.error?.message ?? 'Erro ao remover', 'Fechar', { duration: 4000 })
+    this.confirmService.confirmar({
+      titulo: 'Remover usuário',
+      mensagem: `Tem certeza que deseja remover "${nome}"? Esta ação não pode ser desfeita.`,
+      textoConfirmar: 'Remover',
+      destrutivo: true
+    }).subscribe(ok => {
+      if (!ok) return;
+      this.usuarioService.deletar(id).subscribe({
+        next: () => {
+          this.snackBar.open('Usuário removido!', 'Fechar', { duration: 3000 });
+          this.carregar();
+        },
+        error: err => this.snackBar.open(err.error?.mensagem ?? err.error?.message ?? 'Erro ao remover', 'Fechar', { duration: 4000 })
+      });
     });
   }
 }

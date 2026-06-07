@@ -1,30 +1,92 @@
 <div class="pgr-list-toolbar">
-  <app-page-header crumb="Administração" titulo="Vínculos Usuário-Endereço" sub="Quem tem acesso a quais endereços" data-testid="titulo-vinculos"></app-page-header>
+  <app-page-header titulo="Vínculos" sub="Quem tem acesso a quais endereços" data-testid="titulo-vinculos"></app-page-header>
   <button mat-raised-button color="primary" (click)="novo()" data-testid="botao-novo-vinculo">
     <mat-icon>link</mat-icon> Novo Vínculo
   </button>
 </div>
 
+<div class="pgr-vinculos-filtros" data-testid="filtros-vinculos">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pgr-vinculos-filtros__campo">
+    <mat-label>Filtrar por usuário</mat-label>
+    <mat-icon matPrefix>person</mat-icon>
+    <input
+      matInput
+      [matAutocomplete]="filtroUsuarioAuto"
+      [formControl]="filtroUsuarioCtrl"
+      placeholder="Digite ao menos 2 caracteres"
+      data-testid="filtro-usuario-vinculo" />
+    @if (carregandoUsuarios()) {
+      <mat-spinner matSuffix diameter="18"></mat-spinner>
+    } @else if (usuarioSelecionado()) {
+      <button mat-icon-button matSuffix type="button" aria-label="Limpar filtro" (click)="limparFiltroUsuario()" data-testid="limpar-filtro-usuario">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+    <mat-autocomplete #filtroUsuarioAuto="matAutocomplete" [displayWith]="displayUsuario" (optionSelected)="onUsuarioSelecionado($event)">
+      @for (u of usuariosOpcoes(); track u.id) {
+        <mat-option [value]="u">
+          <div class="pgr-auto-option">
+            <strong>{{ u.nome }}</strong>
+            <small>{{ u.email }}</small>
+          </div>
+        </mat-option>
+      }
+    </mat-autocomplete>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pgr-vinculos-filtros__campo">
+    <mat-label>Filtrar por endereço</mat-label>
+    <mat-icon matPrefix>location_on</mat-icon>
+    <input
+      matInput
+      [matAutocomplete]="filtroEnderecoAuto"
+      [formControl]="filtroEnderecoCtrl"
+      placeholder="Busque por CEP, logradouro ou cidade"
+      data-testid="filtro-endereco-vinculo" />
+    @if (carregandoEnderecos()) {
+      <mat-spinner matSuffix diameter="18"></mat-spinner>
+    } @else if (enderecoSelecionado()) {
+      <button mat-icon-button matSuffix type="button" aria-label="Limpar filtro" (click)="limparFiltroEndereco()" data-testid="limpar-filtro-endereco">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+    <mat-autocomplete #filtroEnderecoAuto="matAutocomplete" [displayWith]="displayEndereco" (optionSelected)="onEnderecoSelecionado($event)">
+      @for (e of enderecosOpcoes(); track e.id) {
+        <mat-option [value]="e">{{ e.descricaoCurta }}</mat-option>
+      }
+    </mat-autocomplete>
+  </mat-form-field>
+</div>
+
 @if (carregando()) {
   <mat-spinner class="pgr-loader" data-testid="loader-vinculos"></mat-spinner>
 } @else if (vinculos().length === 0) {
-  <mat-card appearance="outlined" class="pgr-empty-card" data-testid="vazio-vinculos">
+  <mat-card appearance="outlined" class="pgr-empty-card" data-testid="estado-vazio-vinculos">
     <div class="pgr-empty">
       <div class="pgr-empty__icon"><mat-icon>link_off</mat-icon></div>
-      <h3 class="pgr-empty__title">Nenhum vínculo registrado</h3>
-      <p class="pgr-empty__sub">Crie o primeiro vínculo entre um usuário e um endereço</p>
-      <button mat-raised-button color="primary" (click)="novo()">+ Vincular agora</button>
+      <h3 class="pgr-empty__title">
+        {{ temFiltro() ? 'Nenhum vínculo encontrado para o filtro' : 'Nenhum vínculo registrado' }}
+      </h3>
+      <p class="pgr-empty__sub">
+        {{ temFiltro() ? 'Ajuste o filtro ou limpe-o para ver todos' : 'Crie o primeiro vínculo entre um usuário e um endereço' }}
+      </p>
+      @if (!temFiltro()) {
+        <button mat-raised-button color="primary" (click)="novo()" data-testid="botao-primeiro-vinculo">+ Vincular agora</button>
+      }
     </div>
   </mat-card>
 } @else {
   <mat-card appearance="outlined" class="pgr-list-card">
-    <table mat-table [dataSource]="vinculos()" class="pgr-list-table w-full" data-testid="tabela-vinculos">
+    <table mat-table [dataSource]="vinculos()" class="pgr-list-table" data-testid="tabela-vinculos">
       <ng-container matColumnDef="usuario">
         <th mat-header-cell *matHeaderCellDef>Usuário</th>
         <td mat-cell *matCellDef="let v" data-testid="coluna-usuario-vinculo">
-          <div class="pgr-cell-stack">
-            <strong>{{ v.usuarioNome }}</strong>
-            <small>{{ v.usuarioEmail }}</small>
+          <div class="pgr-list-table__nome">
+            <app-avatar [nome]="v.usuarioNome" [size]="32"></app-avatar>
+            <div class="pgr-cell-stack">
+              <strong>{{ v.usuarioNome }}</strong>
+              <small>{{ v.usuarioEmail }}</small>
+            </div>
           </div>
         </td>
       </ng-container>
@@ -34,11 +96,14 @@
       </ng-container>
       <ng-container matColumnDef="criadoEm">
         <th mat-header-cell *matHeaderCellDef>Vinculado em</th>
-        <td mat-cell *matCellDef="let v">{{ v.criadoEm | date:'dd MMM yyyy HH:mm' }}</td>
+        <td mat-cell *matCellDef="let v">{{ v.criadoEm | date:'dd MMM yyyy' }}</td>
       </ng-container>
       <ng-container matColumnDef="acoes">
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let v">
+          <button mat-icon-button (click)="editar(v)" title="Editar (trocar endereço)" [attr.data-testid]="'botao-editar-vinculo-' + v.usuarioId + '-' + v.enderecoId">
+            <mat-icon>edit</mat-icon>
+          </button>
           <button mat-icon-button color="warn" (click)="remover(v)" title="Desvincular" [attr.data-testid]="'botao-remover-vinculo-' + v.usuarioId + '-' + v.enderecoId">
             <mat-icon>link_off</mat-icon>
           </button>
@@ -46,15 +111,16 @@
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="colunas"></tr>
-      <tr mat-row *matRowDef="let row; columns: colunas;"></tr>
+      <tr mat-row *matRowDef="let row; columns: colunas;" [attr.data-testid]="'linha-vinculo-' + row.usuarioId + '-' + row.enderecoId"></tr>
     </table>
 
     <mat-paginator
       [length]="total()"
       [pageSize]="tamanho"
-      [pageSizeOptions]="[10, 25, 50]"
+      [pageSizeOptions]="[5, 10, 25]"
       (page)="mudarPagina($event)"
-      showFirstLastButtons>
+      showFirstLastButtons
+      data-testid="paginador-vinculos">
     </mat-paginator>
   </mat-card>
 }
