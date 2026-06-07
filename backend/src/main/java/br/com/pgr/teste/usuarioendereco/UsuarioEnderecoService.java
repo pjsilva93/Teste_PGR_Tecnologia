@@ -29,6 +29,7 @@ public class UsuarioEnderecoService {
         this.enderecoRepository = enderecoRepository;
     }
 
+    @Transactional(readOnly = true)
     public Page<VinculoResposta> listar(UUID usuarioId, UUID enderecoId, Pageable pageable) {
         return vinculoRepository.filtrar(usuarioId, enderecoId, pageable).map(this::paraResposta);
     }
