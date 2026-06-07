@@ -1,5 +1,16 @@
+.pgr-account__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  max-width: 720px;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 1fr;
+    max-width: none;
+  }
+}
+
 .pgr-account-card {
-  max-width: 560px;
   padding: 0 !important;
 }
 
@@ -34,25 +45,64 @@
   form {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 12px;
   }
+}
 
-  mat-spinner {
-    display: inline-block;
-    margin-right: 8px;
+.pgr-account__section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--mat-sys-tertiary);
   }
+}
+
+.pgr-account__hint {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  background: var(--mat-sys-surface-container-high);
+  border-left: 3px solid var(--mat-sys-tertiary);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.pgr-account__btn {
+  align-self: flex-start;
+  min-width: 160px;
+  margin-top: 4px;
+}
+
+.pgr-account__btn-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .pgr-chip {
   font-size: 11px !important;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   align-self: flex-start;
   border: 1px solid var(--mat-sys-outline-variant);
 
   &.admin {
-    background: rgba(168, 85, 247, 0.18) !important;
-    color: #D8B4FE !important;
-    border-color: rgba(168, 85, 247, 0.45);
+    background: var(--mat-sys-tertiary-container) !important;
+    color: var(--mat-sys-on-tertiary-container) !important;
+    border-color: var(--mat-sys-tertiary);
   }
 }
 

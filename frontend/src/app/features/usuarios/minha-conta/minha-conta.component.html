@@ -1,36 +1,99 @@
-<app-page-header titulo="Minha Conta" sub="Atualize seus dados pessoais" data-testid="titulo-minha-conta"></app-page-header>
+<app-page-header titulo="Minha Conta" sub="Atualize seus dados pessoais e a senha de acesso" data-testid="titulo-minha-conta"></app-page-header>
 
-<mat-card class="pgr-account-card" appearance="outlined" data-testid="formulario-minha-conta">
-  <div class="pgr-account__user">
-    <app-avatar [nome]="usuario?.nome ?? '?'" [size]="64"></app-avatar>
-    <div class="pgr-account__user-info">
-      <div class="pgr-account__user-name">{{ usuario?.nome }}</div>
-      <div class="pgr-account__user-email">{{ usuario?.email }}</div>
-      <mat-chip class="pgr-chip" [class.admin]="usuario?.papel === 'ADMIN'">{{ usuario?.papel }}</mat-chip>
+<div class="pgr-account__grid">
+  <mat-card class="pgr-account-card" appearance="outlined" data-testid="formulario-minha-conta">
+    <div class="pgr-account__user">
+      <app-avatar [nome]="usuario?.nome ?? '?'" [size]="64"></app-avatar>
+      <div class="pgr-account__user-info">
+        <div class="pgr-account__user-name">{{ usuario?.nome }}</div>
+        <div class="pgr-account__user-email">{{ usuario?.email }}</div>
+        <mat-chip class="pgr-chip" [class.admin]="usuario?.papel === 'ADMIN'">{{ usuario?.papel }}</mat-chip>
+      </div>
     </div>
-  </div>
 
-  <mat-divider></mat-divider>
+    <mat-divider></mat-divider>
 
-  <mat-card-content class="pgr-account__form">
-    <form [formGroup]="form" (ngSubmit)="salvar()">
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Nome</mat-label>
-        <input matInput formControlName="nome" data-testid="campo-nome-minha-conta" />
-        @if (form.get('nome')?.hasError('required')) { <mat-error>Nome é obrigatório</mat-error> }
-      </mat-form-field>
+    <mat-card-content class="pgr-account__form">
+      <h3 class="pgr-account__section-title"><mat-icon>person</mat-icon> Dados pessoais</h3>
+      <form [formGroup]="form" (ngSubmit)="salvar()">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Nome</mat-label>
+          <mat-icon matPrefix>badge</mat-icon>
+          <input matInput formControlName="nome" data-testid="campo-nome-minha-conta" />
+          @if (form.get('nome')?.hasError('required')) { <mat-error>Nome é obrigatório</mat-error> }
+        </mat-form-field>
 
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>E-mail</mat-label>
-        <input matInput type="email" formControlName="email" data-testid="campo-email-minha-conta" />
-        @if (form.get('email')?.hasError('email')) { <mat-error>E-mail inválido</mat-error> }
-      </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>E-mail</mat-label>
+          <mat-icon matPrefix>mail</mat-icon>
+          <input matInput type="email" formControlName="email" data-testid="campo-email-minha-conta" />
+          @if (form.get('email')?.hasError('email')) { <mat-error>E-mail inválido</mat-error> }
+        </mat-form-field>
 
-      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || carregando()" data-testid="botao-salvar-minha-conta">
-        @if (carregando()) {
-          <mat-spinner diameter="20" data-testid="loader-minha-conta"></mat-spinner>
-        } @else { Salvar alterações }
-      </button>
-    </form>
-  </mat-card-content>
-</mat-card>
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="pgr-account__btn"
+          [disabled]="form.invalid || carregando()"
+          data-testid="botao-salvar-minha-conta">
+          <span class="pgr-account__btn-content">
+            @if (carregando()) {
+              <mat-spinner diameter="16" data-testid="loader-minha-conta"></mat-spinner>
+              <span>Salvando…</span>
+            } @else {
+              <mat-icon>save</mat-icon>
+              <span>Salvar alterações</span>
+            }
+          </span>
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="pgr-account-card" appearance="outlined" data-testid="formulario-alterar-senha">
+    <mat-card-content class="pgr-account__form">
+      <h3 class="pgr-account__section-title"><mat-icon>lock</mat-icon> Alterar senha</h3>
+      <p class="pgr-account__hint">Defina uma nova senha de acesso. A próxima vez que entrar use a nova.</p>
+
+      <form [formGroup]="senhaForm" (ngSubmit)="alterarSenha()">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Nova senha</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input matInput type="password" formControlName="novaSenha" autocomplete="new-password" data-testid="campo-nova-senha" />
+          <mat-hint>Mínimo 8 caracteres, com maiúscula, minúscula e especial</mat-hint>
+          @if (senhaForm.get('novaSenha')?.hasError('minlength')) {
+            <mat-error>Mínimo 8 caracteres</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Confirmar nova senha</mat-label>
+          <mat-icon matPrefix>lock_reset</mat-icon>
+          <input matInput type="password" formControlName="confirmacao" autocomplete="new-password" data-testid="campo-confirmar-senha" />
+          @if (senhaForm.hasError('senhasDiferentes') && senhaForm.get('confirmacao')?.touched) {
+            <mat-error>As senhas não conferem</mat-error>
+          }
+        </mat-form-field>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="pgr-account__btn"
+          [disabled]="senhaForm.invalid || alterandoSenha()"
+          data-testid="botao-alterar-senha">
+          <span class="pgr-account__btn-content">
+            @if (alterandoSenha()) {
+              <mat-spinner diameter="16" data-testid="loader-alterar-senha"></mat-spinner>
+              <span>Alterando…</span>
+            } @else {
+              <mat-icon>password</mat-icon>
+              <span>Alterar senha</span>
+            }
+          </span>
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
