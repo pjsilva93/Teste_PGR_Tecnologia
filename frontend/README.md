@@ -26,6 +26,7 @@ Toda a aparência vem de:
   - `empty-state/` — estado vazio padronizado
   - `stat-card/` — card de estatística (wrapper sobre `mat-card`)
   - `action-card/` — card de ação navegável (wrapper sobre `mat-card`)
+  - `confirm-dialog/` — diálogo de confirmação Material (substitui `confirm()` nativo); use o serviço `ConfirmService` em `core/services/`
 
 ## Estrutura
 
@@ -62,3 +63,4 @@ npm test -- --run      # testes Vitest
 - **Stack 100% Angular** — `@angular/material` é a única lib de UI. Não usamos Tailwind, Spartan, PrimeNG ou similares.
 - **Dark only** — não há toggle de tema.
 - **Identidade visual** gerada (logo SVG inline + gradiente indigo/ciano) — não depende de assets externos.
+- **Defaults de `MatDialog`** centralizados em `app.config.ts` via `MAT_DIALOG_DEFAULT_OPTIONS`: largura padrão `560px`, `maxWidth: 92vw` (responsivo), `panelClass: 'pgr-dialog-panel'` (estilos compartilhados em `src/styles.scss` — classes `.pgr-dialog__header`, `.pgr-dialog__content`, `.pgr-dialog__section`, `.pgr-dialog__row`, `.pgr-dialog__actions`).

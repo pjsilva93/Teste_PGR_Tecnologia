@@ -41,6 +41,8 @@ pnpm-debug.log*
 *.swo
 .DS_Store
 Thumbs.db
+.~lock.*#
+~$*
 
 # =========================================================
 # Variáveis de ambiente / segredos
@@ -84,3 +86,9 @@ spring-shell.log
 # Superpowers (brainstorming visual companion)
 # =========================================================
 .superpowers/
+
+# =========================================================
+# Privado de trabalho com IA (planos internos, brainstorms,
+# extrações, dossiês de preparação) — nunca vai para o git
+# =========================================================
+.ai/

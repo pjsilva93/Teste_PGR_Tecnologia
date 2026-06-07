@@ -1,6 +1,6 @@
 # Teste Técnico — PGR Tecnologia
 
-Sistema fullstack de gerenciamento de usuários e endereços com autenticação JWT, integração com ViaCEP e auditoria de ações.
+Sistema fullstack de gerenciamento de usuários e endereços com autenticação JWT e integração com ViaCEP.
 
 ## Stack
 
@@ -11,9 +11,9 @@ Sistema fullstack de gerenciamento de usuários e endereços com autenticação 
 | ORM / Mapeamento | Spring Data JPA · MapStruct 1.6 |
 | Frontend | Angular 21 · Angular Material 21 · Signals |
 | Segurança | JWT HS256 (access 15min) + refresh rotativo httpOnly (7d) |
-| Rate limiting | Bucket4j (5/min login, 3/min cadastro) |
+| Rate limiting | Bucket4j (5/min login) |
 | Cache | Caffeine para ViaCEP (1h TTL) |
-| Testes | JUnit 5 · Mockito 5 · WireMock · Testcontainers |
+| Testes | JUnit 5 · Mockito 5 · WireMock · Testcontainers · Playwright |
 | CI/CD | GitHub Actions |
 | Containers | Docker multi-stage · Docker Compose |
 
@@ -22,7 +22,7 @@ Sistema fullstack de gerenciamento de usuários e endereços com autenticação 
 ```bash
 # 1. Configure as variáveis de ambiente
 cp .env.example .env
-# Edite .env: defina JWT_SECRET e AUDIT_HASH_SECRET (mínimo 32 bytes cada)
+# Edite .env: defina JWT_SECRET (mínimo 32 bytes)
 
 # 2. Suba a stack completa
 docker compose up --build
@@ -41,6 +41,8 @@ docker compose up --build
 | Senha | `Admin@2024!` |
 | Papel | ADMIN |
 
+> **Cadastro de novos usuários é feito pelo ADMIN** via `POST /usuarios` (ou pela tela `/app/usuarios`). Não há rota pública de auto-registro.
+
 ## Desenvolvimento local
 
 ### Backend
@@ -49,11 +51,12 @@ docker compose up --build
 # Requer PostgreSQL em localhost:5432
 cd backend
 export JWT_SECRET="segredo_com_pelo_menos_32_bytes_aqui"
-export AUDIT_HASH_SECRET="outro_segredo_com_pelo_menos_32_bytes"
 ./mvnw spring-boot:run
 # API em http://localhost:8080
 # Swagger em http://localhost:8080/swagger-ui.html
 ```
+
+Ver [`backend/README.md`](backend/README.md) para detalhes.
 
 ### Frontend
 
@@ -64,26 +67,26 @@ npm start
 # App em http://localhost:4200
 ```
 
+Ver [`frontend/README.md`](frontend/README.md) para detalhes.
+
 ## Testes
 
 ```bash
 cd backend
 ./mvnw test
-# 40 testes unitários passam sempre
+# Testes unitários passam sempre
 # Testes de repositório (Testcontainers) executam quando Docker está disponível
 ```
 
-| Suite | Testes | Tecnologia |
-|-------|--------|------------|
-| JwtServiceTest | 4 | JUnit 5 + Nimbus |
-| AutenticacaoServiceTest | 5 | Mockito |
-| TokenAtualizacaoServiceTest | 4 | Mockito |
-| ViaCepClientTest | 5 | WireMock |
-| EnderecoServiceTest | 7 | Mockito |
-| UsuarioServiceTest | 6 | Mockito |
-| UsuarioRepositoryTest | 5 | Testcontainers (CI) |
-| EnderecoRepositoryTest | 3 | Testcontainers (CI) |
-| TesteApplicationTests | 1 | Testcontainers (CI) |
+| Suite | Tecnologia |
+|-------|------------|
+| JwtServiceTest | JUnit 5 + Nimbus |
+| AutenticacaoServiceTest | Mockito |
+| TokenAtualizacaoServiceTest | Mockito |
+| ViaCepClientTest | WireMock |
+| EnderecoServiceTest / UsuarioServiceTest / UsuarioEnderecoServiceTest | Mockito |
+| UsuarioRepositoryTest / EnderecoRepositoryTest | Testcontainers |
+| TesteApplicationTests | Testcontainers |
 
 ### Testes E2E
 
@@ -96,12 +99,11 @@ npx playwright install chromium firefox webkit
 npm test
 ```
 
-A suíte cobre 32 cenários em Chromium e Firefox no CI. WebKit fica disponível localmente. Consulte [`e2e/README.md`](e2e/README.md) para os comandos e variáveis.
+A suíte cobre os fluxos críticos em Chromium e Firefox no CI. WebKit fica disponível localmente. Consulte [`e2e/README.md`](e2e/README.md).
 
 ## Funcionalidades
 
 ### Autenticação
-- Cadastro com validação de senha forte (min 8 chars, maiúscula, minúscula, especial)
 - Login com proteção anti-timing attack (BCrypt dummy em e-mail inexistente)
 - Access token JWT HS256 (15min) — em memória no Angular Signal
 - Refresh token rotativo (7d) — cookie httpOnly/SameSite=Strict, hash SHA-256 no banco
@@ -109,24 +111,21 @@ A suíte cobre 32 cenários em Chromium e Firefox no CI. WebKit fica disponível
 - Logout com revogação imediata do token
 
 ### Usuários
-- CRUD completo: ADMIN gerencia todos; USER edita apenas seus próprios dados
+- CRUD completo gerenciado por ADMIN; USER edita apenas seus próprios dados (`PUT /usuarios/eu`)
+- Senha forte na criação (mín. 8 chars, maiúscula, minúscula, especial), armazenada com BCrypt custo 12
 - Controle de acesso baseado em papel (RBAC): `ADMIN` / `USER`
 
-### Endereços
-- Cada usuário gerencia seus próprios endereços (isolamento por `usuarioId`)
+### Endereços e Vínculos
+- ADMIN mantém o catálogo de endereços e os vínculos (relação N:N entre usuários e endereços) com filtros opcionais por usuário/endereço
+- USER acessa apenas os endereços vinculados a si via `GET /enderecos/meus`
 - Autocomplete de CEP via ViaCEP com debounce (600ms) e cache Caffeine (1h)
-- Paginação e ordenação com Spring Data
-
-### Auditoria (somente ADMIN)
-- Registro assíncrono de todas as ações relevantes
-- IP e User-Agent protegidos por HMAC-SHA256 (conformidade LGPD)
-- Visualização paginada no painel de administração
+- Paginação e ordenação por nome, e-mail e data de criação com Spring Data
 
 ## Segurança
 
 - **CORS** configurável via `CORS_ALLOWED_ORIGINS`
 - **CSP** headers (Content-Security-Policy) via Spring Security
-- **Rate limiting** por IP com Bucket4j (login: 5/min; cadastro: 3/min)
+- **Rate limiting** por IP com Bucket4j (login: 5/min)
 - **CSRF** desabilitado (API stateless com JWT)
 - **BCrypt** custo 12 para hashing de senhas
 
@@ -136,7 +135,6 @@ A suíte cobre 32 cenários em Chromium e Firefox no CI. WebKit fica disponível
 |----------|-----------|-------------|
 | `POSTGRES_PASSWORD` | Senha do banco | Sim |
 | `JWT_SECRET` | Secret HS256 (mín. 32 bytes) | Sim |
-| `AUDIT_HASH_SECRET` | Secret HMAC-SHA256 auditoria (mín. 32 bytes) | Sim |
 | `POSTGRES_DB` | Nome do banco | Não (padrão: `pgr_teste`) |
 | `POSTGRES_USER` | Usuário do banco | Não (padrão: `pgr`) |
 | `CORS_ALLOWED_ORIGINS` | Origens CORS permitidas | Não (padrão: `http://localhost:4200`) |
@@ -148,20 +146,22 @@ A suíte cobre 32 cenários em Chromium e Firefox no CI. WebKit fica disponível
 Teste_PGR_Tecnologia/
 ├── backend/              # Spring Boot 3.5 — API REST
 │   ├── src/main/java/br/com/pgr/teste/
-│   │   ├── autenticacao/ # Login, cadastro, refresh, tokens
-│   │   ├── usuario/      # CRUD de usuários + RBAC
-│   │   ├── endereco/     # CRUD de endereços
-│   │   ├── auditoria/    # Registro e listagem de auditoria
-│   │   ├── seguranca/    # JWT, SecurityConfig, rate limiting
-│   │   ├── viacep/       # Cliente ViaCEP com cache Caffeine
-│   │   └── comum/        # Exceções, validadores (@SenhaForte, @CepValido)
-│   └── src/test/         # 40 testes unitários + Testcontainers
+│   │   ├── autenticacao/    # Login, refresh, logout (cookie httpOnly)
+│   │   ├── usuario/         # CRUD de usuários + RBAC
+│   │   ├── endereco/        # CRUD de endereços
+│   │   ├── usuarioendereco/ # Tabela de vínculo N:N
+│   │   ├── seguranca/       # JWT, SecurityConfig, rate limiting
+│   │   ├── viacep/          # Cliente ViaCEP com cache Caffeine
+│   │   └── comum/           # Exceções, validadores (@SenhaForte, @CepValido)
+│   └── src/test/         # Testes unitários + Testcontainers
 ├── frontend/             # Angular 21 standalone
 │   └── src/app/
 │       ├── core/         # AuthService (Signals), interceptores, guards, modelos
-│       └── features/     # Login, Shell, Dashboard, CRUD, Auditoria
+│       ├── features/     # Login, Shell, Dashboard, CRUD de usuário, endereço, vínculo
+│       └── shared/ui/    # Componentes visuais reutilizáveis (avatar, logo, confirm-dialog)
 ├── e2e/                  # Playwright: fluxos de tela, RBAC e segurança
-├── docs/arquitetura/     # ADRs (Architecture Decision Records)
+├── docs/
+│   └── Teste.docx        # Enunciado original do teste técnico
 ├── .github/workflows/    # CI com GitHub Actions
 ├── docker-compose.yml
 ├── .env.example
@@ -173,15 +173,22 @@ Teste_PGR_Tecnologia/
 | Método | Endpoint | Descrição | Acesso |
 |--------|----------|-----------|--------|
 | POST | `/autenticacao/login` | Autenticação | Público |
-| POST | `/autenticacao/cadastro` | Registro | Público |
 | POST | `/autenticacao/atualizar` | Refresh token | Cookie |
 | POST | `/autenticacao/sair` | Logout | Autenticado |
-| GET | `/usuarios` | Listar todos | ADMIN |
+| GET | `/usuarios` | Listar | ADMIN |
+| POST | `/usuarios` | Criar (somente ADMIN) | ADMIN |
 | GET/PUT | `/usuarios/{id}` | Buscar/editar | ADMIN ou dono |
+| PUT | `/usuarios/eu` | Atualizar próprio perfil | Autenticado |
 | DELETE | `/usuarios/{id}` | Remover | ADMIN |
-| GET/POST | `/enderecos` | Listar/criar endereços do usuário autenticado | Autenticado |
-| GET/PUT/DELETE | `/enderecos/{id}` | CRUD de endereço com ownership | Dono |
+| GET/POST/PUT/DELETE | `/enderecos[/{id}]` | CRUD do catálogo | ADMIN |
+| GET | `/enderecos/meus` | Endereços do usuário autenticado | Autenticado |
+| GET/POST/DELETE | `/vinculos[/{usuarioId}/{enderecoId}]` | Gerência de vínculos N:N | ADMIN |
 | GET | `/cep/{cep}` | Consulta ViaCEP | Autenticado |
-| GET | `/auditoria` | Logs de auditoria | ADMIN |
 
-Ver [ADR-0001](docs/arquitetura/ADR-0001-stack-e-arquitetura.md) para decisões de arquitetura.
+Documentação interativa em **Swagger UI**: <http://localhost:8080/swagger-ui.html>.
+
+## Documentação por módulo
+
+- [`backend/README.md`](backend/README.md) — execução, testes e detalhes do backend
+- [`frontend/README.md`](frontend/README.md) — stack, customização visual e estrutura do frontend
+- [`e2e/README.md`](e2e/README.md) — suíte Playwright (fluxos, RBAC, segurança)

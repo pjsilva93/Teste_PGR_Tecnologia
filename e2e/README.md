@@ -1,6 +1,6 @@
 # Testes E2E
 
-Suíte Playwright para os fluxos de autenticação, dashboard, conta, endereços, usuários, auditoria, RBAC e segurança.
+Suíte Playwright para os fluxos de autenticação, dashboard, conta, endereços, usuários, vínculos, RBAC e segurança.
 
 ## Pré-requisitos
 
